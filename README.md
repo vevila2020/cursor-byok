@@ -1,6 +1,6 @@
-# Cursor BYOK
+# BYOK Manager for Grok Build
 
-A local model gateway that connects Cursor to your own OpenAI-compatible, Anthropic-compatible, and native Gemini APIs.
+A local BYOK model gateway that lets the Grok Build client use your own OpenAI-compatible, Anthropic-compatible, and native Gemini APIs.
 
 **Author: Elias**
 
@@ -11,7 +11,7 @@ A local model gateway that connects Cursor to your own OpenAI-compatible, Anthro
 - Connect your own API endpoints, keys, and model IDs.
 - Support OpenAI Responses, OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent APIs.
 - Add, edit, group, reorder, and test model configurations.
-- Use Cursor Agent tool calling, Skills, MCP, and multi-turn conversations.
+- Use Agent tool calling, Skills, MCP, and multi-turn conversations in Grok Build.
 - Inspect request details, token usage, cache hits, and connection performance.
 - Run on Windows, macOS, and Linux.
 
@@ -20,14 +20,14 @@ A local model gateway that connects Cursor to your own OpenAI-compatible, Anthro
 ## Quick start
 
 1. Download the installer for your system from [GitHub Releases](https://github.com/vevila2020/cursor-byok/releases/latest).
-2. Launch Cursor BYOK, open **Model Configuration → Cursor**, and initialize the local CA certificate when prompted.
+2. Launch BYOK Manager for Grok Build, open **Model Configuration → Grok Build**, and initialize the local CA certificate when prompted.
 3. Add a model and select the **EliasApi** preset, or enter your provider's Base URL manually.
 4. Under **API Key**, click **Get API key** to open [the key management page](https://subapi.elias.kdns.fr/keys), then copy your key into the field.
 5. Choose the API protocol and enter a model ID, display name, and remark. You can also use **Fetch models** to load available model IDs.
-6. Click **Save and test**. After the test succeeds, enable Cursor integration and keep Cursor BYOK running.
-7. Fully quit and restart Cursor, start a new conversation, and select your configured model.
+6. Click **Save and test**. After the test succeeds, enable Grok Build takeover and keep BYOK Manager for Grok Build running.
+7. Fully quit and restart Grok Build, start a new conversation, and select your configured model.
 
-Restart Cursor after its first configuration or an upgrade. Select your model explicitly: **Auto** uses Cursor's official models.
+Restart Grok Build after its first configuration or an upgrade. Select your model explicitly: **Auto** uses Grok Build's official models.
 
 You can also enter another provider's Base URL and API key manually. The **Get API key** button is also available in group settings; changes take effect after saving.
 
@@ -46,7 +46,7 @@ For a native Gemini channel, enter its server address or its full model list add
 - **Full request URL:** Enable this option only when supplying a complete endpoint URL.
 - **API Key:** Enter the key issued by your provider.
 - **Model ID:** Use the exact identifier accepted by the provider.
-- **Display name and remark:** Set the labels shown in Cursor.
+- **Display name and remark:** Set the labels shown in Grok Build.
 
 Context limits, output limits, reasoning effort, custom headers, and extra request parameters can be configured for each model.
 
@@ -55,15 +55,15 @@ Keys and settings are stored locally. Model requests are sent to the API service
 ## How it works
 
 ```text
-Cursor client
+Grok Build client
     │ Agent requests and tool results
     ▼
-Cursor BYOK local service
+BYOK Manager for Grok Build local service
     │ OpenAI- / Anthropic-compatible requests
     ▼
 Your configured model API
     │ Model responses and tool calls
-    └──────────────────────────────► Cursor, through the local service
+    └──────────────────────────────► Grok Build, through the local service
 ```
 
 ## Project structure

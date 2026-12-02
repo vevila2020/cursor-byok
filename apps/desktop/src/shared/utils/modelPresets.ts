@@ -64,7 +64,7 @@ export const modelPresets: ModelPreset[] = [
     endpoints: {
       openai: { baseUrl: "https://api.elias.kdns.fr", useFullUrl: false, openaiEndpoint: "/v1/responses", customHeaders: null },
     },
-    models: [entry("GPT-6.2-astra", "GPT 6.2 Astra", 272000, null)],
+    models: [entry("gpt-6.2-astra", "GPT 6.2 Astra", 272000, null)],
   },
   {
     key: "zhipu",

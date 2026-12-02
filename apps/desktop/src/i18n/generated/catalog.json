@@ -33,7 +33,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 169,
+          "line": 175,
           "column": 42
         }
       ]
@@ -163,7 +163,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 158,
+          "line": 177,
           "column": 27
         }
       ]
@@ -227,12 +227,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 201,
+          "line": 207,
           "column": 16
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 404,
+          "line": 437,
           "column": 73
         }
       ]
@@ -271,7 +271,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 415,
+          "line": 449,
           "column": 89
         }
       ]
@@ -529,12 +529,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 188,
+          "line": 194,
           "column": 16
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 414,
+          "line": 448,
           "column": 36
         }
       ]
@@ -546,7 +546,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 332,
+          "line": 351,
           "column": 232
         }
       ]
@@ -565,18 +565,6 @@
           "file": "features/settings/ExternalApiSettingsCard.tsx",
           "line": 49,
           "column": 24
-        }
-      ]
-    },
-    "13a9ac7a68c5fd96": {
-      "source": "CA 仅保存在本机，用于安全解析 Cursor 的 HTTPS 请求。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 65
         }
       ]
     },
@@ -599,7 +587,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 173,
+          "line": 179,
           "column": 377
         }
       ]
@@ -611,12 +599,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 159,
+          "line": 165,
           "column": 59
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 159,
+          "line": 165,
           "column": 124
         }
       ]
@@ -628,22 +616,22 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 39,
+          "line": 43,
           "column": 77
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 340,
-          "column": 40
+          "line": 359,
+          "column": 30
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 340,
-          "column": 119
+          "line": 359,
+          "column": 93
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 74
         }
       ]
@@ -783,7 +771,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 378,
+          "line": 411,
           "column": 52
         }
       ]
@@ -894,17 +882,17 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 177,
+          "line": 183,
           "column": 49
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 179,
+          "line": 185,
           "column": 50
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 182,
+          "line": 188,
           "column": 50
         }
       ]
@@ -918,7 +906,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 408,
+          "line": 442,
           "column": 89
         }
       ]
@@ -966,7 +954,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 329,
+          "line": 348,
           "column": 138
         }
       ]
@@ -1011,6 +999,18 @@
         }
       ]
     },
+    "2456b369068c9d07": {
+      "source": "开启接管后可启动 Grok Build",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 356,
+          "column": 108
+        }
+      ]
+    },
     "24a0a24864454575": {
       "source": "已存在，跳过",
       "kind": "text",
@@ -1030,7 +1030,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 173,
+          "line": 179,
           "column": 42
         }
       ]
@@ -1046,18 +1046,6 @@
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
           "line": 154,
           "column": 13
-        }
-      ]
-    },
-    "296da37506328d89": {
-      "source": "关闭接管Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 50,
-          "column": 43
         }
       ]
     },
@@ -1080,12 +1068,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 184,
+          "line": 190,
           "column": 27
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 407,
+          "line": 441,
           "column": 189
         }
       ]
@@ -1114,12 +1102,17 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 346,
+          "line": 365,
           "column": 20
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 378,
+          "line": 379,
+          "column": 20
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 411,
           "column": 76
         },
         {
@@ -1179,18 +1172,6 @@
         }
       ]
     },
-    "2cdf7d3275016cc2": {
-      "source": "关闭接管Cursor？",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 345,
-          "column": 14
-        }
-      ]
-    },
     "2d30c2a98ebb5278": {
       "source": "当前：{rate}",
       "kind": "template",
@@ -1229,7 +1210,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 174,
+          "line": 180,
           "column": 42
         }
       ]
@@ -1243,7 +1224,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 421,
+          "line": 455,
           "column": 70
         }
       ]
@@ -1301,7 +1282,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 378,
+          "line": 411,
           "column": 99
         },
         {
@@ -1359,12 +1340,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 370,
+          "line": 403,
           "column": 35
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 373,
+          "line": 406,
           "column": 41
         }
       ]
@@ -1388,30 +1369,13 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 40,
+          "line": 44,
           "column": 101
         },
         {
           "file": "features/settings/SettingsPage.tsx",
           "line": 241,
           "column": 27
-        }
-      ]
-    },
-    "34e42aa8d47e88e2": {
-      "source": "启动 Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 337,
-          "column": 48
-        },
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 338,
-          "column": 196
         }
       ]
     },
@@ -1434,7 +1398,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 406,
+          "line": 440,
           "column": 123
         }
       ]
@@ -1661,6 +1625,18 @@
         }
       ]
     },
+    "3f35a6fd43b36a2c": {
+      "source": "控制 Grok Build TAB 相关接口的连接方式。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/settings/TabSettingsCard.tsx",
+          "line": 52,
+          "column": 21
+        }
+      ]
+    },
     "3f6c25aa329163a4": {
       "source": "原接口路径会追加到此服务地址。",
       "kind": "text",
@@ -1680,7 +1656,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 332,
+          "line": 351,
           "column": 218
         }
       ]
@@ -1692,7 +1668,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 361,
+          "line": 394,
           "column": 80
         },
         {
@@ -1801,15 +1777,15 @@
         }
       ]
     },
-    "42ad3684d94815de": {
-      "source": "Cursor 已启动",
+    "433904ddb995d482": {
+      "source": "关闭 Grok Build 接管",
       "kind": "text",
       "placeholders": [],
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 76,
-          "column": 48
+          "line": 52,
+          "column": 43
         }
       ]
     },
@@ -1834,7 +1810,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 167,
+          "line": 186,
           "column": 27
         }
       ]
@@ -1975,12 +1951,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 177,
+          "line": 183,
           "column": 25
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 407,
+          "line": 441,
           "column": 34
         }
       ]
@@ -2007,7 +1983,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 703
         }
       ]
@@ -2067,8 +2043,35 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 165,
+          "line": 171,
           "column": 145
+        }
+      ]
+    },
+    "4d765f8c22e9e2b9": {
+      "source": "Grok Build 官方",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/calls/CallDetails.tsx",
+          "line": 15,
+          "column": 56
+        },
+        {
+          "file": "features/calls/CallDetails.tsx",
+          "line": 16,
+          "column": 50
+        },
+        {
+          "file": "features/calls/CallTable.tsx",
+          "line": 60,
+          "column": 48
+        },
+        {
+          "file": "features/calls/CallTable.tsx",
+          "line": 66,
+          "column": 44
         }
       ]
     },
@@ -2096,7 +2099,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 226,
+          "line": 238,
           "column": 41
         }
       ]
@@ -2166,7 +2169,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 204,
+          "line": 223,
           "column": 13
         }
       ]
@@ -2190,7 +2193,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 313,
+          "line": 332,
           "column": 112
         },
         {
@@ -2209,6 +2212,18 @@
           "file": "features/settings/TabSettingsCard.tsx",
           "line": 44,
           "column": 90
+        }
+      ]
+    },
+    "5459197464161bf7": {
+      "source": "关闭 Grok Build 接管？",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 364,
+          "column": 14
         }
       ]
     },
@@ -2231,8 +2246,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 205
+          "line": 24,
+          "column": 207
         }
       ]
     },
@@ -2260,7 +2275,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 263,
+          "line": 282,
           "column": 47
         }
       ]
@@ -2274,18 +2289,6 @@
           "file": "features/settings/CommitSettingsCard.tsx",
           "line": 185,
           "column": 26
-        }
-      ]
-    },
-    "56432ba297009bdc": {
-      "source": "请先初始化 CA",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 340,
-          "column": 52
         }
       ]
     },
@@ -2308,18 +2311,35 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 179,
+          "line": 185,
           "column": 27
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 182,
+          "line": 188,
           "column": 27
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 407,
+          "line": 441,
           "column": 83
+        }
+      ]
+    },
+    "573b56a1341a62d1": {
+      "source": "重启 Grok Build",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 356,
+          "column": 65
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 357,
+          "column": 175
         }
       ]
     },
@@ -2332,18 +2352,6 @@
           "file": "features/settings/SettingsPage.tsx",
           "line": 234,
           "column": 78
-        }
-      ]
-    },
-    "5886afc1c71df1fe": {
-      "source": "显示在 Cursor 模型说明中。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorModelEditor.tsx",
-          "line": 175,
-          "column": 69
         }
       ]
     },
@@ -2424,6 +2432,18 @@
         }
       ]
     },
+    "5b603a174c152bf7": {
+      "source": "Grok Build 已启动",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 94,
+          "column": 60
+        }
+      ]
+    },
     "5ba65a74c4e792c5": {
       "source": "按类型",
       "kind": "text",
@@ -2431,7 +2451,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 330,
+          "line": 349,
           "column": 126
         }
       ]
@@ -2457,20 +2477,6 @@
           "file": "features/plugins/PluginManagementPage.tsx",
           "line": 357,
           "column": 7
-        }
-      ]
-    },
-    "5d59857bf039cac9": {
-      "source": "Cursor 助手 v{version}",
-      "kind": "template",
-      "placeholders": [
-        "version"
-      ],
-      "refs": [
-        {
-          "file": "shell/AppHeader.tsx",
-          "line": 34,
-          "column": 18
         }
       ]
     },
@@ -2691,7 +2697,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 535,
+          "line": 545,
           "column": 43
         }
       ]
@@ -2736,18 +2742,6 @@
           "file": "features/calls/CallsPage.tsx",
           "line": 33,
           "column": 36
-        }
-      ]
-    },
-    "656ab25e264cc4e4": {
-      "source": "还没有可供 Cursor 使用的模型",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 36,
-          "column": 14
         }
       ]
     },
@@ -2830,7 +2824,7 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 40,
+          "line": 44,
           "column": 113
         }
       ]
@@ -2970,7 +2964,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 328,
+          "line": 347,
           "column": 107
         }
       ]
@@ -2982,12 +2976,12 @@
       "refs": [
         {
           "file": "shared/store/appStore.ts",
-          "line": 242,
+          "line": 254,
           "column": 23
         },
         {
           "file": "shared/store/appStore.ts",
-          "line": 249,
+          "line": 261,
           "column": 25
         }
       ]
@@ -3047,7 +3041,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 530,
+          "line": 540,
           "column": 43
         }
       ]
@@ -3107,12 +3101,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 195,
+          "line": 201,
           "column": 16
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 402,
+          "line": 435,
           "column": 67
         }
       ]
@@ -3128,6 +3122,23 @@
           "file": "App.tsx",
           "line": 78,
           "column": 21
+        }
+      ]
+    },
+    "7db8ca738105aa89": {
+      "source": "Gemini 额外参数",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorModelEditor.tsx",
+          "line": 213,
+          "column": 16
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 438,
+          "column": 67
         }
       ]
     },
@@ -3174,8 +3185,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 121
+          "line": 24,
+          "column": 123
         }
       ]
     },
@@ -3225,7 +3236,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 471,
+          "line": 478,
           "column": 21
         }
       ]
@@ -3242,6 +3253,18 @@
         }
       ]
     },
+    "826cb162a1466c1e": {
+      "source": "关闭后将移除 Grok Build 本地代理配置。如果你需要登陆官方账号，通常不需要关闭操作，推荐直接登陆你的账号即可(byok模型与官方账号的模型已支持无缝衔接)，是否继续关闭并清理代理？",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 373,
+          "column": 11
+        }
+      ]
+    },
     "83c4efccd9a6bf69": {
       "source": "连通性测试已取消：成功 {successful}，失败 {failed}",
       "kind": "template",
@@ -3252,7 +3275,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 202,
+          "line": 221,
           "column": 11
         }
       ]
@@ -3279,7 +3302,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 173,
+          "line": 179,
           "column": 389
         }
       ]
@@ -3330,18 +3353,6 @@
         }
       ]
     },
-    "84a9732f8470105f": {
-      "source": "开启接管后可启动 Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 337,
-          "column": 65
-        }
-      ]
-    },
     "857d282a0213d785": {
       "source": "外部 API",
       "kind": "text",
@@ -3378,33 +3389,6 @@
         }
       ]
     },
-    "8716e1344b0daddb": {
-      "source": "Cursor 官方",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/calls/CallDetails.tsx",
-          "line": 15,
-          "column": 56
-        },
-        {
-          "file": "features/calls/CallDetails.tsx",
-          "line": 16,
-          "column": 50
-        },
-        {
-          "file": "features/calls/CallTable.tsx",
-          "line": 60,
-          "column": 48
-        },
-        {
-          "file": "features/calls/CallTable.tsx",
-          "line": 66,
-          "column": 44
-        }
-      ]
-    },
     "878a8ab176429a86": {
       "source": "查看说明",
       "kind": "text",
@@ -3436,8 +3420,20 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 165,
+          "line": 171,
           "column": 115
+        }
+      ]
+    },
+    "8a660b399085f349": {
+      "source": "关闭并重启",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 380,
+          "column": 21
         }
       ]
     },
@@ -3472,6 +3468,18 @@
           "file": "features/calls/CallTable.tsx",
           "line": 36,
           "column": 15
+        }
+      ]
+    },
+    "8be184e80f615141": {
+      "source": "Grok Build 使用的本地代理端口；填写 0 时启动时随机选择。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/settings/SettingsPage.tsx",
+          "line": 189,
+          "column": 21
         }
       ]
     },
@@ -3523,7 +3531,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 159,
+          "line": 165,
           "column": 76
         }
       ]
@@ -3540,18 +3548,6 @@
         }
       ]
     },
-    "8f9b0d6cc477d334": {
-      "source": "控制 Cursor TAB 相关接口的连接方式。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/TabSettingsCard.tsx",
-          "line": 52,
-          "column": 21
-        }
-      ]
-    },
     "90800c48a1dd0655": {
       "source": "{label} 必须是 JSON 对象",
       "kind": "template",
@@ -3561,8 +3557,20 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 422,
+          "line": 456,
           "column": 87
+        }
+      ]
+    },
+    "9114b7ac464549cb": {
+      "source": "未初始化 CA 不影响查看和编辑已有模型。初始化 CA 后才能开启 Grok Build 接管。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 22,
+          "column": 69
         }
       ]
     },
@@ -3635,13 +3643,25 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 313,
+          "line": 332,
           "column": 123
         },
         {
           "file": "shell/AppLayout.tsx",
           "line": 62,
           "column": 62
+        }
+      ]
+    },
+    "93cb66d60a88f7e7": {
+      "source": "应用于该分组下的全部模型，并作为 Grok Build 模型选择器中的徽章标签；清空则恢复显示服务器域名。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 399,
+          "column": 44
         }
       ]
     },
@@ -3676,7 +3696,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 378,
+          "line": 411,
           "column": 250
         }
       ]
@@ -3690,6 +3710,18 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 274,
           "column": 20
+        }
+      ]
+    },
+    "9642a71e2c5f8b81": {
+      "source": "添加模型配置并开启接管后，即可在 Grok Build 中使用 BYOK 模型。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 41,
+          "column": 12
         }
       ]
     },
@@ -3712,18 +3744,6 @@
           "file": "features/settings/TabSettingsCard.tsx",
           "line": 80,
           "column": 20
-        }
-      ]
-    },
-    "96f7642963ca0dbf": {
-      "source": "开启接管Cursor",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 50,
-          "column": 61
         }
       ]
     },
@@ -3760,8 +3780,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 188
+          "line": 24,
+          "column": 190
         }
       ]
     },
@@ -3786,6 +3806,18 @@
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 419,
           "column": 111
+        }
+      ]
+    },
+    "9b67a06aba45b1e5": {
+      "source": "还没有可供 Grok Build 使用的模型",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 40,
+          "column": 14
         }
       ]
     },
@@ -3818,12 +3850,12 @@
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 183,
+          "line": 189,
           "column": 27
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 183,
+          "line": 189,
           "column": 58
         }
       ]
@@ -4007,7 +4039,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 213,
+          "line": 232,
           "column": 22
         }
       ]
@@ -4060,12 +4092,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 432
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 364,
+          "line": 397,
           "column": 193
         },
         {
@@ -4131,8 +4163,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 153
+          "line": 24,
+          "column": 155
         }
       ]
     },
@@ -4169,7 +4201,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 141,
+          "line": 160,
           "column": 15
         }
       ]
@@ -4226,7 +4258,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 715
         }
       ]
@@ -4260,7 +4292,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 166,
+          "line": 172,
           "column": 61
         }
       ]
@@ -4313,7 +4345,7 @@
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 174,
+          "line": 180,
           "column": 25
         }
       ]
@@ -4354,8 +4386,8 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 175,
-          "column": 118
+          "line": 181,
+          "column": 122
         }
       ]
     },
@@ -4479,18 +4511,6 @@
         }
       ]
     },
-    "b16c3b2ecedd6fe1": {
-      "source": "Cursor 接管已生效；添加模型配置后即可使用 BYOK 模型。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 37,
-          "column": 12
-        }
-      ]
-    },
     "b1968db970026087": {
       "source": "基础地址",
       "kind": "text",
@@ -4532,7 +4552,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 364,
+          "line": 397,
           "column": 49
         }
       ]
@@ -4599,6 +4619,30 @@
           "file": "features/calls/CallTable.tsx",
           "line": 143,
           "column": 42
+        }
+      ]
+    },
+    "b5edb3c81d4c2c1c": {
+      "source": "显示在 Grok Build 模型说明中。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorModelEditor.tsx",
+          "line": 181,
+          "column": 69
+        }
+      ]
+    },
+    "b6327cb007748a67": {
+      "source": "重启会关闭所有 Grok Build 窗口。请先保存未保存的内容。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 387,
+          "column": 11
         }
       ]
     },
@@ -4671,7 +4715,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 361,
+          "line": 394,
           "column": 103
         }
       ]
@@ -4734,7 +4778,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 174,
+          "line": 180,
           "column": 99
         }
       ]
@@ -4761,25 +4805,8 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 205,
+          "line": 224,
           "column": 13
-        }
-      ]
-    },
-    "bb2b7736433ae867": {
-      "source": "Cursor 追踪",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/calls/CallDetails.tsx",
-          "line": 69,
-          "column": 62
-        },
-        {
-          "file": "features/calls/CallDetails.tsx",
-          "line": 74,
-          "column": 20
         }
       ]
     },
@@ -4829,12 +4856,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 369,
+          "line": 402,
           "column": 45
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 372,
+          "line": 405,
           "column": 42
         }
       ]
@@ -4889,6 +4916,23 @@
         }
       ]
     },
+    "c0e44fc65bf5b18b": {
+      "source": "Grok Build 追踪",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/calls/CallDetails.tsx",
+          "line": 69,
+          "column": 62
+        },
+        {
+          "file": "features/calls/CallDetails.tsx",
+          "line": 74,
+          "column": 20
+        }
+      ]
+    },
     "c1e98892a77f7a19": {
       "source": "{count} 条/页",
       "kind": "template",
@@ -4920,6 +4964,30 @@
         }
       ]
     },
+    "c43e848367353209": {
+      "source": "登录系统后自动启动 BYOK Manager for Grok Build。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/settings/AppLifecycleSettingsCard.tsx",
+          "line": 116,
+          "column": 17
+        }
+      ]
+    },
+    "c4b9e49f26a91043": {
+      "source": "开启 Grok Build 接管",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 52,
+          "column": 67
+        }
+      ]
+    },
     "c54863655e879b36": {
       "source": "当前系统不支持插件运行时",
       "kind": "text",
@@ -4929,6 +4997,18 @@
           "file": "features/plugins/PluginManagementPage.tsx",
           "line": 158,
           "column": 11
+        }
+      ]
+    },
+    "c6cf4d446bad4aae": {
+      "source": "重启 Grok Build？",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 378,
+          "column": 14
         }
       ]
     },
@@ -4951,7 +5031,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 62
         }
       ]
@@ -4963,12 +5043,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 180,
+          "line": 186,
           "column": 61
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 180,
+          "line": 186,
           "column": 92
         }
       ]
@@ -5057,7 +5137,7 @@
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 173,
+          "line": 179,
           "column": 25
         },
         {
@@ -5144,7 +5224,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 184,
+          "line": 190,
           "column": 50
         }
       ]
@@ -5190,18 +5270,6 @@
         }
       ]
     },
-    "d34335433395cd3a": {
-      "source": "登录系统后自动启动 Cursor BYOK。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/AppLifecycleSettingsCard.tsx",
-          "line": 116,
-          "column": 17
-        }
-      ]
-    },
     "d3716cc5a2f5a810": {
       "source": "服务器地址",
       "kind": "text",
@@ -5209,12 +5277,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 165,
+          "line": 171,
           "column": 70
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 369,
+          "line": 402,
           "column": 27
         }
       ]
@@ -5226,7 +5294,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 389,
           "column": 675
         },
         {
@@ -5279,17 +5347,17 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 177,
+          "line": 183,
           "column": 121
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 179,
+          "line": 185,
           "column": 122
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 182,
+          "line": 188,
           "column": 122
         }
       ]
@@ -5301,20 +5369,8 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 184,
+          "line": 190,
           "column": 137
-        }
-      ]
-    },
-    "d71b0171c44b668a": {
-      "source": "关闭后将移除 Cursor 本地代理配置。如果你需要登陆官方账号，通常不需要关闭操作，推荐直接登陆你的账号即可(byok模型与官方账号的模型已支持无缝衔接)，是否继续关闭并清理代理？",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 354,
-          "column": 11
         }
       ]
     },
@@ -5339,7 +5395,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 366,
+          "line": 399,
           "column": 27
         }
       ]
@@ -5389,7 +5445,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 395,
           "column": 47
         }
       ]
@@ -5413,12 +5469,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 122,
+          "line": 128,
           "column": 76
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 175,
+          "line": 181,
           "column": 54
         }
       ]
@@ -5632,7 +5688,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 225,
+          "line": 244,
           "column": 26
         }
       ]
@@ -5646,6 +5702,18 @@
           "file": "features/home/charts/DailyTokenUsageChart.tsx",
           "line": 135,
           "column": 15
+        }
+      ]
+    },
+    "e1d6883d1d325a7e": {
+      "source": "Grok Build 已重启",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 94,
+          "column": 38
         }
       ]
     },
@@ -5735,7 +5803,7 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 165,
+          "line": 171,
           "column": 54
         }
       ]
@@ -5805,6 +5873,23 @@
         }
       ]
     },
+    "e7745759918caed6": {
+      "source": "启动 Grok Build",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 356,
+          "column": 86
+        },
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 357,
+          "column": 196
+        }
+      ]
+    },
     "e77e3d58b0dcffaa": {
       "source": "耗时",
       "kind": "text",
@@ -5829,12 +5914,12 @@
       "refs": [
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 158,
+          "line": 164,
           "column": 25
         },
         {
           "file": "features/models/CursorModelEditor.tsx",
-          "line": 158,
+          "line": 164,
           "column": 55
         }
       ]
@@ -5846,8 +5931,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 20,
-          "column": 33
+          "line": 21,
+          "column": 37
         }
       ]
     },
@@ -5911,18 +5996,6 @@
         }
       ]
     },
-    "eb4a3db23661fb52": {
-      "source": "应用于该分组下的全部模型，并作为 Cursor 模型选择器中的徽章标签；清空则恢复显示服务器域名。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 366,
-          "column": 44
-        }
-      ]
-    },
     "eb77492c9f76a7e1": {
       "source": "安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行，并按提示输入密码。",
       "kind": "text",
@@ -5930,7 +6003,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 362,
+          "line": 395,
           "column": 77
         }
       ]
@@ -5973,7 +6046,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 327,
+          "line": 346,
           "column": 73
         }
       ]
@@ -5985,7 +6058,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 361,
+          "line": 394,
           "column": 53
         }
       ]
@@ -6261,18 +6334,6 @@
         }
       ]
     },
-    "fa5b4b8a751c7d1b": {
-      "source": "Cursor 使用的本地代理端口；填写 0 时启动时随机选择。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/settings/SettingsPage.tsx",
-          "line": 189,
-          "column": 21
-        }
-      ]
-    },
     "fac2a67ad87807c4": {
       "source": "确定",
       "kind": "text",
@@ -6326,8 +6387,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 20,
-          "column": 54
+          "line": 21,
+          "column": 58
         }
       ]
     },
@@ -6370,7 +6431,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 347,
+          "line": 366,
           "column": 21
         }
       ]
@@ -6503,8 +6564,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 31
+          "line": 22,
+          "column": 35
         }
       ]
     },

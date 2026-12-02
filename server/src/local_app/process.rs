@@ -1,6 +1,11 @@
 //! Controls the Cursor desktop process around an explicit takeover.
 
-use tokio::process::Command;
+use std::time::Duration;
+
+use tokio::{
+    process::Command,
+    time::{sleep, Instant},
+};
 
 use crate::{Error, Result};
 
@@ -16,8 +21,54 @@ pub async fn terminate_cursor() -> Result<()> {
     terminate_platform_cursor().await
 }
 
+pub async fn cursor_running() -> Result<bool> {
+    cursor_running_platform().await
+}
+
 pub async fn launch_cursor() -> Result<()> {
     launch_platform_cursor().await
+}
+
+pub async fn restart_cursor() -> Result<()> {
+    terminate_cursor().await?;
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while cursor_running().await? {
+        if Instant::now() >= deadline {
+            return Err(Error::Config(
+                "Cursor processes did not exit after termination".into(),
+            ));
+        }
+        sleep(Duration::from_millis(100)).await;
+    }
+
+    launch_cursor().await
+}
+
+#[cfg(target_os = "macos")]
+async fn cursor_running_platform() -> Result<bool> {
+    mac_cursor_process_running().await
+}
+
+#[cfg(target_os = "linux")]
+async fn cursor_running_platform() -> Result<bool> {
+    if unix_process_running("cursor").await? {
+        return Ok(true);
+    }
+    unix_process_running("Cursor").await
+}
+
+#[cfg(target_os = "windows")]
+async fn cursor_running_platform() -> Result<bool> {
+    windows_cursor_running().await
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+async fn cursor_running_platform() -> Result<bool> {
+    Err(Error::Config(format!(
+        "inspecting Cursor processes is unsupported on {}",
+        std::env::consts::OS
+    )))
 }
 
 #[cfg(target_os = "macos")]
@@ -185,7 +236,7 @@ async fn launch_platform_cursor() -> Result<()> {
 
 #[cfg(target_os = "macos")]
 async fn terminate_platform_cursor() -> Result<()> {
-    terminate_unix_process("Cursor").await
+    terminate_mac_cursor_processes().await
 }
 
 #[cfg(target_os = "linux")]
@@ -196,14 +247,8 @@ async fn terminate_platform_cursor() -> Result<()> {
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 async fn terminate_unix_process(name: &str) -> Result<()> {
-    let running = Command::new("pgrep").args(["-x", name]).status().await?;
-    if !running.success() {
-        return match running.code() {
-            Some(1) => Ok(()),
-            _ => Err(Error::Config(format!(
-                "failed to inspect the {name} process"
-            ))),
-        };
+    if !unix_process_running(name).await? {
+        return Ok(());
     }
     let terminated = Command::new("pkill").args(["-x", name]).status().await?;
     if terminated.success() || terminated.code() == Some(1) {
@@ -215,8 +260,51 @@ async fn terminate_unix_process(name: &str) -> Result<()> {
     }
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+async fn unix_process_running(name: &str) -> Result<bool> {
+    let running = Command::new("pgrep").args(["-x", name]).status().await?;
+    match running.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(Error::Config(format!(
+            "failed to inspect the {name} process"
+        ))),
+    }
+}
+
+#[cfg(target_os = "macos")]
+async fn mac_cursor_process_running() -> Result<bool> {
+    const CURSOR_APP_PATTERN: &str = r"Cursor\.app/Contents/";
+    let running = Command::new("pgrep")
+        .args(["-f", CURSOR_APP_PATTERN])
+        .status()
+        .await?;
+    match running.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(Error::Config("failed to inspect Cursor processes".into())),
+    }
+}
+
+#[cfg(target_os = "macos")]
+async fn terminate_mac_cursor_processes() -> Result<()> {
+    const CURSOR_APP_PATTERN: &str = r"Cursor\.app/Contents/";
+    if !mac_cursor_process_running().await? {
+        return Ok(());
+    }
+    let terminated = Command::new("pkill")
+        .args(["-f", CURSOR_APP_PATTERN])
+        .status()
+        .await?;
+    if terminated.success() || terminated.code() == Some(1) {
+        Ok(())
+    } else {
+        Err(Error::Config("failed to terminate Cursor processes".into()))
+    }
+}
+
 #[cfg(target_os = "windows")]
-async fn terminate_platform_cursor() -> Result<()> {
+async fn windows_cursor_running() -> Result<bool> {
     let mut list = Command::new("tasklist");
     hide_console(&mut list);
     let processes = list
@@ -228,10 +316,26 @@ async fn terminate_platform_cursor() -> Result<()> {
             "failed to inspect the Cursor.exe process".into(),
         ));
     }
-    if !String::from_utf8_lossy(&processes.stdout)
-        .to_ascii_lowercase()
-        .contains("cursor.exe")
-    {
+    Ok(windows_process_list_has_cursor(&String::from_utf8_lossy(
+        &processes.stdout,
+    )))
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn windows_process_list_has_cursor(output: &str) -> bool {
+    output.lines().any(|line| {
+        line.split(',')
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .trim_matches('"')
+            .eq_ignore_ascii_case("Cursor.exe")
+    })
+}
+
+#[cfg(target_os = "windows")]
+async fn terminate_platform_cursor() -> Result<()> {
+    if !windows_cursor_running().await? {
         return Ok(());
     }
     let mut kill = Command::new("taskkill");
@@ -240,7 +344,7 @@ async fn terminate_platform_cursor() -> Result<()> {
         .args(["/F", "/T", "/IM", "Cursor.exe"])
         .status()
         .await?;
-    if terminated.success() {
+    if terminated.success() || !windows_cursor_running().await? {
         Ok(())
     } else {
         Err(Error::Config(
@@ -257,14 +361,37 @@ async fn terminate_platform_cursor() -> Result<()> {
     )))
 }
 
-#[cfg(all(test, target_os = "windows"))]
+#[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
+    use super::windows_process_list_has_cursor;
 
-    use super::command_executable;
+    #[cfg(target_os = "windows")]
+    use super::windows_cursor_running;
 
     #[test]
+    fn detects_cursor_in_tasklist_csv() {
+        assert!(windows_process_list_has_cursor(
+            "\"Image Name\",\"PID\",\"Session Name\",\"Session#\",\"Mem Usage\"\n\
+             \"Cursor.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\n"
+        ));
+        assert!(!windows_process_list_has_cursor(
+            "\"NotCursor.exe\",\"1234\",\"Console\",\"1\",\"10,000 K\"\n"
+        ));
+    }
+
+    #[cfg(target_os = "windows")]
+    #[tokio::test]
+    async fn tasklist_query_inspects_cursor_processes() {
+        assert!(windows_cursor_running().await.is_ok());
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
     fn extracts_the_protocol_handler_executable() {
+        use std::path::PathBuf;
+
+        use super::command_executable;
+
         assert_eq!(
             command_executable(r#""D:\WORK\software\cursor\Cursor.exe" --open-url -- "%1""#),
             Some(PathBuf::from(r"D:\WORK\software\cursor\Cursor.exe"))

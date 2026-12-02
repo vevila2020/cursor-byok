@@ -34,6 +34,7 @@ export function CursorSettingsPage() {
   const [waitingForCaRefresh, setWaitingForCaRefresh] = useState(false);
   const [deleting, setDeleting] = useState<Model | null>(null);
   const [confirmDisableTakeover, setConfirmDisableTakeover] = useState(false);
+  const [confirmRestartCursor, setConfirmRestartCursor] = useState(false);
   const [testingModelHashes, setTestingModelHashes] = useState<Set<string>>(() => new Set());
   const [modelTestResults, setModelTestResults] = useState<Map<string, CursorModelTestState>>(() => new Map());
   const [savingAndTesting, setSavingAndTesting] = useState(false);
@@ -47,7 +48,8 @@ export function CursorSettingsPage() {
   const activeModelTests = useRef(new Map<string, { testId: string; controller: AbortController; cancelling: boolean }>());
   const caReady = cursorHarness?.ca === "ready";
   const cursorTakenOver = cursorHarness?.settings_applied ?? false;
-  const takeoverLabel = cursorTakenOver ? t("关闭接管Cursor") : t("开启接管Cursor");
+  const cursorRunning = cursorHarness?.cursor_running ?? false;
+  const takeoverLabel = cursorTakenOver ? t("关闭 Grok Build 接管") : t("开启 Grok Build 接管");
   const pluginModels = configuredPluginModels(plugins);
   const testTargets = [
     ...models.map((model) => ({ model_hash: model.model_hash, display_name: model.display_name })),
@@ -68,12 +70,28 @@ export function CursorSettingsPage() {
     if (caCommand) void api.copyCursorText(caCommand);
   }, [caCommand]);
 
+  useEffect(() => {
+    const refreshCursorStatus = () => {
+      if (document.visibilityState === "visible") void appStore.refreshCursorHarness();
+    };
+    refreshCursorStatus();
+    window.addEventListener("focus", refreshCursorStatus);
+    return () => window.removeEventListener("focus", refreshCursorStatus);
+  }, []);
+
   const initializeCa = async () => {
     const status = await appStore.initializeCursorCa();
     if (status?.ca === "untrusted" && status.ca_install_command) setCaCommand(status.ca_install_command);
   };
-  const launchCursor = async () => {
-    if (await appStore.launchCursor()) message(t("Cursor 已启动"));
+  const launchCursor = async (confirmRestart = false) => {
+    const result = await appStore.launchCursor(confirmRestart);
+    if (!result) return;
+    if (result === "confirmation_required") {
+      setConfirmRestartCursor(true);
+      return;
+    }
+    setConfirmRestartCursor(false);
+    message(result === "restarted" ? t("Grok Build 已重启") : t("Grok Build 已启动"));
   };
   const openNew = () => {
     const next = emptyCursorModelDraft();
@@ -91,6 +109,7 @@ export function CursorSettingsPage() {
       openAIExtraParamsText: JSON.stringify(model.openai_extra_params, null, 2),
       customHeadersText: JSON.stringify(model.custom_headers, null, 2),
       anthropicExtraParamsText: JSON.stringify(model.anthropic_extra_params, null, 2),
+      geminiExtraParamsText: JSON.stringify(model.gemini_extra_params, null, 2),
     });
   };
   const discover = async (): Promise<boolean> => {
@@ -334,15 +353,15 @@ export function CursorSettingsPage() {
       </div>
     </PageActions>
     <PageActions>
-      <TooltipTrigger label={cursorTakenOver ? t("启动 Cursor") : t("开启接管后可启动 Cursor")}>
-        <Button variant="primary" size="small" className={styles.launchButton} disabled={cursorBusy || !cursorTakenOver} onClick={() => void launchCursor()}>{t("启动 Cursor")}</Button>
+      <TooltipTrigger label={cursorTakenOver ? (cursorRunning ? t("重启 Grok Build") : t("启动 Grok Build")) : t("开启接管后可启动 Grok Build")}>
+        <Button variant="primary" size="small" className={styles.launchButton} disabled={cursorBusy || !cursorTakenOver} onClick={() => void launchCursor()}>{cursorRunning ? t("重启 Grok Build") : t("启动 Grok Build")}</Button>
       </TooltipTrigger>
-      <TooltipTrigger label={caReady ? t("添加模型") : t("请先初始化 CA")}><button className={controls.iconButton} aria-label={t("添加模型")} disabled={!caReady || cursorBusy} onClick={openNew}><Icon icon={addIcon} size="1.1em" /></button></TooltipTrigger>
+      <TooltipTrigger label={t("添加模型")}><button className={controls.iconButton} aria-label={t("添加模型")} disabled={cursorBusy} onClick={openNew}><Icon icon={addIcon} size="1.1em" /></button></TooltipTrigger>
     </PageActions>
-    <PageContent title="Cursor" sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
+    <PageContent title="Grok Build" sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
     <ConfirmDialog
       open={confirmDisableTakeover}
-      title={t("关闭接管Cursor？")}
+      title={t("关闭 Grok Build 接管？")}
       cancelLabel={t("取消")}
       confirmLabel={t("关闭接管")}
       onCancel={() => setConfirmDisableTakeover(false)}
@@ -351,7 +370,21 @@ export function CursorSettingsPage() {
         void appStore.setCursorEnabled(false);
       }}
     >
-      <p>{t("关闭后将移除 Cursor 本地代理配置。如果你需要登陆官方账号，通常不需要关闭操作，推荐直接登陆你的账号即可(byok模型与官方账号的模型已支持无缝衔接)，是否继续关闭并清理代理？")}</p>
+      <p>{t("关闭后将移除 Grok Build 本地代理配置。如果你需要登陆官方账号，通常不需要关闭操作，推荐直接登陆你的账号即可(byok模型与官方账号的模型已支持无缝衔接)，是否继续关闭并清理代理？")}</p>
+    </ConfirmDialog>
+    <ConfirmDialog
+      open={confirmRestartCursor}
+      busy={cursorBusy}
+      title={t("重启 Grok Build？")}
+      cancelLabel={t("取消")}
+      confirmLabel={t("关闭并重启")}
+      onCancel={() => setConfirmRestartCursor(false)}
+      onConfirm={() => {
+        setConfirmRestartCursor(false);
+        void launchCursor(true);
+      }}
+    >
+      <p>{t("重启会关闭所有 Grok Build 窗口。请先保存未保存的内容。")}</p>
     </ConfirmDialog>
     <Modal fullHeight open={draft !== null} title={editing ? t("编辑模型") : t("添加模型")} banner={draft && (editorTesting || editorTestState) ? <CursorModelTestResult state={editorTestState} testing={editorTesting} /> : undefined} busy={cursorBusy || savingAndTesting} onClose={() => { if (editing && editorTesting) void cancelModelTest(editing.model_hash); setDraft(null); setEditing(null); }} onSubmit={() => void save()} submitLabel={t("保存")} secondaryAction={<button type="button" className={controls.secondary} disabled={cursorBusy || savingAndTesting} onClick={() => void (editorTesting && editing ? cancelModelTest(editing.model_hash) : saveAndTest())}>{savingAndTesting ? t("处理中…") : editorTesting ? t("取消测试") : t("保存并测试")}</button>}>
       {draft && <>
@@ -363,7 +396,7 @@ export function CursorSettingsPage() {
     </ConfirmDialog>
     <Modal open={settingsGroup !== null} title={t("分组设置")} busy={groupSettingsBusy || cursorBusy} onClose={() => setSettingsGroup(null)} onSubmit={() => void saveGroupSettings()} submitLabel={t("保存")}>
       {settingsGroup && <div className={styles.editor}>
-        <FormField label={t("分组名称")} hint={t("应用于该分组下的全部模型，并作为 Cursor 模型选择器中的徽章标签；清空则恢复显示服务器域名。")}>
+        <FormField label={t("分组名称")} hint={t("应用于该分组下的全部模型，并作为 Grok Build 模型选择器中的徽章标签；清空则恢复显示服务器域名。")}>
           <TextInput placeholder={settingsGroup.key} value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} />
         </FormField>
         <FormField label={t("服务器地址")} hint={t("修改后应用于该分组下的全部模型；留空保持各模型现有配置不变。")}>
@@ -402,6 +435,7 @@ function draftInput(draft: CursorModelDraft): ModelInput {
     openai_extra_params: parseObject(draft.openAIExtraParamsText, t("OpenAI 额外参数")),
     custom_headers: parseHeaders(draft.customHeadersText),
     anthropic_extra_params: parseObject(draft.anthropicExtraParamsText, t("Anthropic 额外参数")),
+    gemini_extra_params: parseObject(draft.geminiExtraParamsText, t("Gemini 额外参数")),
   };
   if (!model.display_name || !model.base_url || !model.api_key || !model.tooltip_data || !model.model_id) throw new Error(t("服务器地址或完整请求 URL、API Key、模型名称、显示名称和备注不能为空"));
   for (const [label, value] of [[t("上下文窗口 Token"), model.context_window_tokens], [t("最大输出 Token"), model.type === "anthropic" ? model.anthropic_max_tokens : model.max_completion_tokens], [t("思考预算 Token"), model.thinking_budget_tokens]] as const) {

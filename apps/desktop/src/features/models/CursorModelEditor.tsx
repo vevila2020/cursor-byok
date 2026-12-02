@@ -19,6 +19,7 @@ export type CursorModelDraft = {
   openAIExtraParamsText: string;
   customHeadersText: string;
   anthropicExtraParamsText: string;
+  geminiExtraParamsText: string;
 };
 
 export const emptyCursorModelDraft = (): CursorModelDraft => ({
@@ -41,6 +42,8 @@ export const emptyCursorModelDraft = (): CursorModelDraft => ({
     custom_headers: {},
     anthropic_extra_params_enabled: false,
     anthropic_extra_params: {},
+    gemini_extra_params_enabled: false,
+    gemini_extra_params: {},
     context_window_tokens: null,
     max_completion_tokens: null,
     anthropic_max_tokens: null,
@@ -50,6 +53,7 @@ export const emptyCursorModelDraft = (): CursorModelDraft => ({
   openAIExtraParamsText: "{}",
   customHeadersText: defaultCustomHeadersText,
   anthropicExtraParamsText: "{}",
+  geminiExtraParamsText: "{}",
 });
 
 export function CursorModelEditor({ draft, modelOptions, discovering, onChange, onDiscover }: {
@@ -66,6 +70,7 @@ export function CursorModelEditor({ draft, modelOptions, discovering, onChange, 
     // 避免出现「类型是 Anthropic、URL 却是 OpenAI chat/completions」的错配
     const preset = modelPresets.find((candidate) => matchesPresetUrl(candidate, draft.model.type, draft.model.base_url));
     const endpoint = preset?.endpoints[type];
+    const clearPresetModel = Boolean(preset && !endpoint);
     onChange({
       ...draft,
       providerId: `builtin/${type}`,
@@ -79,6 +84,7 @@ export function CursorModelEditor({ draft, modelOptions, discovering, onChange, 
           custom_headers_enabled: endpoint.customHeaders !== null,
           custom_headers: endpoint.customHeaders ? { ...endpoint.customHeaders } : {},
         } : {}),
+        ...(clearPresetModel ? { model_id: "", display_name: "", context_window_tokens: null } : {}),
         openai_endpoint: type === "openai" ? (endpoint?.openaiEndpoint || draft.model.openai_endpoint || "/v1/responses") : "",
         anthropic_thinking_effort: type === "anthropic" ? draft.model.anthropic_thinking_effort || "xhigh" : null,
       },
@@ -167,12 +173,12 @@ export function CursorModelEditor({ draft, modelOptions, discovering, onChange, 
       </div>
       <div className={styles.urlField}>
         <FormField label="API Key" hint={t("访问模型服务所需的密钥。")}> <SecretTextInput placeholder="sk-xxxxxx" autoComplete="off" value={draft.model.api_key} onChange={(event) => setModel({ api_key: event.target.value })} /></FormField>
-        {draft.model.type !== "gemini" && <EliasApiActions />}
+        <EliasApiActions />
       </div>
 
       <FormField label={t("模型名称")} hint={t("可以直接输入模型标识，也可以读取接口返回的模型列表。")}><Combobox ref={modelCombobox} value={draft.model.model_id} options={combinedOptions} placeholder={draft.model.type === "gemini" ? "gemini-2.5-flash" : "gpt-5"} append={<Button className={styles.discoverButton} disabled={discovering || !canDiscover} onClick={() => void discoverModels()}>{discovering ? t("获取中…") : t("获取模型")}</Button>} onChange={(model_id) => setModel({ model_id, display_name: draft.model.display_name || model_id })} /></FormField>
       <FormField label={t("显示名称")} hint={t("仅用于界面展示，不会改变发送给模型服务的模型名称。")}> <TextInput placeholder={t("例如：主力模型")} value={draft.model.display_name} onChange={(event) => setModel({ display_name: event.target.value })} /></FormField>
-      <FormField className={styles.fullWidth} label={t("备注")} hint={t("显示在 Cursor 模型说明中。")}> <TextInput placeholder={t("请输入模型备注")} value={draft.model.tooltip_data} onChange={(event) => setModel({ tooltip_data: event.target.value })} /></FormField>
+      <FormField className={styles.fullWidth} label={t("备注")} hint={t("显示在 Grok Build 模型说明中。")}> <TextInput placeholder={t("请输入模型备注")} value={draft.model.tooltip_data} onChange={(event) => setModel({ tooltip_data: event.target.value })} /></FormField>
 
       <FormField label={t("上下文窗口 Token")} hint={t("留空时使用默认值。")}> <TextInput type="number" min={1} step={1} placeholder={t("留空使用默认值")} value={draft.model.context_window_tokens ?? ""} onChange={(event) => setModel({ context_window_tokens: numberValue(event.target.value) })} /></FormField>
       {draft.model.type !== "anthropic" ? <>
@@ -197,13 +203,19 @@ export function CursorModelEditor({ draft, modelOptions, discovering, onChange, 
         text={draft.openAIExtraParamsText}
         onEnabledChange={(openai_extra_params_enabled) => setModel({ openai_extra_params_enabled })}
         onTextChange={(openAIExtraParamsText) => onChange({ ...draft, openAIExtraParamsText })}
-      /> : draft.model.type === "anthropic" && <ToggleJsonField
+      /> : draft.model.type === "anthropic" ? <ToggleJsonField
         label={t("Anthropic 额外参数")}
         enabled={draft.model.anthropic_extra_params_enabled}
         text={draft.anthropicExtraParamsText}
         onEnabledChange={(anthropic_extra_params_enabled) => setModel({ anthropic_extra_params_enabled })}
         onTextChange={(anthropicExtraParamsText) => onChange({ ...draft, anthropicExtraParamsText })}
-      />}
+      /> : draft.model.type === "gemini" ? <ToggleJsonField
+        label={t("Gemini 额外参数")}
+        enabled={draft.model.gemini_extra_params_enabled}
+        text={draft.geminiExtraParamsText}
+        onEnabledChange={(gemini_extra_params_enabled) => setModel({ gemini_extra_params_enabled })}
+        onTextChange={(geminiExtraParamsText) => onChange({ ...draft, geminiExtraParamsText })}
+      /> : null}
     </div>
   </div>;
 }

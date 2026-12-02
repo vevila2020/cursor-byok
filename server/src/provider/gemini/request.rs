@@ -155,5 +155,43 @@ pub(super) fn body(request: &ModelRequest, max_output: Option<u64>) -> Result<Va
     if let Some(max) = request.model.max_output_tokens.or(max_output) {
         body["generationConfig"] = json!({"maxOutputTokens":max});
     }
+    merge_extra_params(&mut body, &request.model.extra_params)?;
     Ok(body)
+}
+
+fn merge_extra_params(body: &mut Value, extra: &Value) -> Result<()> {
+    let extra = extra
+        .as_object()
+        .ok_or_else(|| Error::Config("Gemini extra params must be an object".into()))?;
+    let body = body
+        .as_object_mut()
+        .ok_or_else(|| Error::Provider("Gemini request body must be an object".into()))?;
+
+    for (name, value) in extra {
+        if matches!(name.as_str(), "contents" | "systemInstruction" | "tools") {
+            return Err(Error::Config(format!(
+                "Gemini extra params cannot replace {name}"
+            )));
+        }
+
+        if name == "generationConfig" {
+            let extra_config = value.as_object().ok_or_else(|| {
+                Error::Config("Gemini generationConfig extra params must be an object".into())
+            })?;
+            let config = body
+                .entry(name.clone())
+                .or_insert_with(|| json!({}))
+                .as_object_mut()
+                .ok_or_else(|| {
+                    Error::Provider("Gemini generationConfig must be an object".into())
+                })?;
+            for (field, value) in extra_config {
+                config.insert(field.clone(), value.clone());
+            }
+        } else {
+            body.insert(name.clone(), value.clone());
+        }
+    }
+
+    Ok(())
 }

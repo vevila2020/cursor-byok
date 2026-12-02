@@ -21,6 +21,8 @@ export interface Model {
   custom_headers: Record<string, string>;
   anthropic_extra_params_enabled: boolean;
   anthropic_extra_params: Record<string, unknown>;
+  gemini_extra_params_enabled: boolean;
+  gemini_extra_params: Record<string, unknown>;
   context_window_tokens: number | null;
   max_completion_tokens: number | null;
   anthropic_max_tokens: number | null;
@@ -48,6 +50,8 @@ export interface ModelInput {
   custom_headers: Record<string, string>;
   anthropic_extra_params_enabled: boolean;
   anthropic_extra_params: Record<string, unknown>;
+  gemini_extra_params_enabled: boolean;
+  gemini_extra_params: Record<string, unknown>;
   context_window_tokens: number | null;
   max_completion_tokens: number | null;
   anthropic_max_tokens: number | null;
@@ -98,6 +102,7 @@ export type CaState = "missing" | "untrusted" | "ready" | "invalid";
 export type IntegrationState = "disabled" | "enabled" | "degraded";
 export interface CursorHarnessStatus {
   platform: string;
+  cursor_running: boolean;
   ca: CaState;
   configured_models: number;
   enabled_models: number;
@@ -106,6 +111,8 @@ export interface CursorHarnessStatus {
   proxy_url: string | null;
   ca_install_command: string | null;
 }
+
+export type CursorLaunchResult = "started" | "confirmation_required" | "restarted";
 
 export interface PortSettings {
   proxy_port: number;
@@ -509,7 +516,10 @@ export const api = {
   },
   cursorHarness: () => request<CursorHarnessStatus>("/harness/cursor/status"),
   initializeCursorCa: () => request<CursorHarnessStatus>("/harness/cursor/ca/initialize", { method: "POST" }),
-  launchCursor: () => request<void>("/harness/cursor/launch", { method: "POST" }),
+  launchCursor: (confirmRestart: boolean) => request<CursorLaunchResult>("/harness/cursor/launch", {
+    method: "POST",
+    body: JSON.stringify({ confirm_restart: confirmRestart }),
+  }),
   plugins: () => request<PluginDescriptor[]>("/plugins"),
   pluginUpdates: (refresh = false) => request<PluginUpdateInfo[]>(`/plugins/updates${refresh ? "?refresh=true" : ""}`),
   updatePlugin: (pluginId: string) => request<PluginUpdateStage>(`/plugins/${encodeURIComponent(pluginId)}`, { method: "POST" }),

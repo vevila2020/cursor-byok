@@ -186,6 +186,8 @@ fn model_input(model: LegacyModel) -> Result<ModelConfigInput> {
             model_type == ModelType::Anthropic && model.anthropic_extra_params_enabled,
             &model.anthropic_extra_params_json,
         )?,
+        gemini_extra_params_enabled: false,
+        gemini_extra_params: serde_json::json!({}),
         context_window_tokens: positive(model.context_window_tokens),
         max_completion_tokens: positive(model.max_completion_tokens),
         anthropic_max_tokens: positive(model.anthropic_max_tokens),

@@ -816,6 +816,8 @@ mod tests {
             custom_headers: serde_json::json!({}),
             anthropic_extra_params_enabled: false,
             anthropic_extra_params: serde_json::json!({}),
+            gemini_extra_params_enabled: false,
+            gemini_extra_params: serde_json::json!({}),
             context_window_tokens: None,
             max_completion_tokens: None,
             anthropic_max_tokens: None,

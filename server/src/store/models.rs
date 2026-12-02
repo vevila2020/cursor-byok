@@ -14,8 +14,10 @@ const MODEL_COLUMNS: &str = r#"
     model_hash, sort_order, display_name, group_name, model_type, base_url, use_full_url, api_key, tooltip_data,
     model_id, reasoning_effort, openai_endpoint, openai_extra_params_enabled,
     openai_extra_params_json, custom_headers_enabled, custom_headers_json,
-    anthropic_extra_params_enabled, anthropic_extra_params_json, context_window_tokens,
-    max_completion_tokens, anthropic_max_tokens, anthropic_thinking_effort,
+    anthropic_extra_params_enabled, anthropic_extra_params_json,
+    gemini_extra_params_enabled, gemini_extra_params_json, context_window_tokens,
+    max_completion_tokens,
+    anthropic_max_tokens, anthropic_thinking_effort,
     thinking_budget_tokens, created_at_ms, updated_at_ms
 "#;
 
@@ -128,6 +130,7 @@ impl Store {
                 openai_endpoint = ?, openai_extra_params_enabled = ?, openai_extra_params_json = ?,
                 custom_headers_enabled = ?, custom_headers_json = ?,
                 anthropic_extra_params_enabled = ?, anthropic_extra_params_json = ?,
+                gemini_extra_params_enabled = ?, gemini_extra_params_json = ?,
                 context_window_tokens = ?, max_completion_tokens = ?, anthropic_max_tokens = ?,
                 anthropic_thinking_effort = ?, thinking_budget_tokens = ?, updated_at_ms = ?
             WHERE model_hash = ?"#,
@@ -150,6 +153,8 @@ impl Store {
         .bind(serde_json::to_string(&input.custom_headers)?)
         .bind(input.anthropic_extra_params_enabled)
         .bind(serde_json::to_string(&input.anthropic_extra_params)?)
+        .bind(input.gemini_extra_params_enabled)
+        .bind(serde_json::to_string(&input.gemini_extra_params)?)
         .bind(input.context_window_tokens.map(to_i64).transpose()?)
         .bind(input.max_completion_tokens.map(to_i64).transpose()?)
         .bind(input.anthropic_max_tokens.map(to_i64).transpose()?)
@@ -246,10 +251,11 @@ async fn insert_model_with_conflict(
             model_hash, sort_order, display_name, group_name, model_type, base_url, use_full_url, api_key, tooltip_data,
             model_id, reasoning_effort, openai_endpoint, openai_extra_params_enabled,
             openai_extra_params_json, custom_headers_enabled, custom_headers_json,
-            anthropic_extra_params_enabled, anthropic_extra_params_json, context_window_tokens,
+            anthropic_extra_params_enabled, anthropic_extra_params_json,
+            gemini_extra_params_enabled, gemini_extra_params_json, context_window_tokens,
             max_completion_tokens, anthropic_max_tokens, anthropic_thinking_effort,
             thinking_budget_tokens, created_at_ms, updated_at_ms
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"#,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"#,
     );
     if ignore_existing {
         statement.push_str(" ON CONFLICT(model_hash) DO NOTHING");
@@ -273,6 +279,8 @@ async fn insert_model_with_conflict(
         .bind(serde_json::to_string(&input.custom_headers)?)
         .bind(input.anthropic_extra_params_enabled)
         .bind(serde_json::to_string(&input.anthropic_extra_params)?)
+        .bind(input.gemini_extra_params_enabled)
+        .bind(serde_json::to_string(&input.gemini_extra_params)?)
         .bind(input.context_window_tokens.map(to_i64).transpose()?)
         .bind(input.max_completion_tokens.map(to_i64).transpose()?)
         .bind(input.anthropic_max_tokens.map(to_i64).transpose()?)
@@ -311,6 +319,11 @@ fn model_from_row(row: sqlx::sqlite::SqliteRow) -> Result<ModelConfig> {
         anthropic_extra_params_enabled: row.try_get("anthropic_extra_params_enabled")?,
         anthropic_extra_params: serde_json::from_str(
             row.try_get::<String, _>("anthropic_extra_params_json")?
+                .as_str(),
+        )?,
+        gemini_extra_params_enabled: row.try_get("gemini_extra_params_enabled")?,
+        gemini_extra_params: serde_json::from_str(
+            row.try_get::<String, _>("gemini_extra_params_json")?
                 .as_str(),
         )?,
         context_window_tokens: optional_u64(&row, "context_window_tokens")?,
@@ -358,6 +371,8 @@ mod tests {
             custom_headers: serde_json::json!({}),
             anthropic_extra_params_enabled: false,
             anthropic_extra_params: serde_json::json!({}),
+            gemini_extra_params_enabled: false,
+            gemini_extra_params: serde_json::json!({}),
             context_window_tokens: None,
             max_completion_tokens: None,
             anthropic_max_tokens: None,
@@ -397,5 +412,42 @@ mod tests {
             .unwrap();
         assert_eq!(cleared.model_hash, created.model_hash);
         assert_eq!(cleared.group_name, None);
+    }
+
+    #[tokio::test]
+    async fn gemini_extra_params_round_trip_when_creating_and_updating_a_model() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = Store::connect(&format!(
+            "sqlite://{}",
+            directory.path().join("test.db").display()
+        ))
+        .await
+        .unwrap();
+
+        let mut input = model_input(None);
+        input.model_type = ModelType::Gemini;
+        input.base_url = "https://generativelanguage.googleapis.com/v1beta/models".into();
+        input.use_full_url = false;
+        input.model_id = "gemini-2.5-flash".into();
+        input.openai_endpoint.clear();
+        input.gemini_extra_params_enabled = true;
+        input.gemini_extra_params = serde_json::json!({
+            "generationConfig": {"temperature": 0.2},
+            "safetySettings": []
+        });
+
+        let created = store.create_model(&input).await.unwrap();
+        assert!(created.gemini_extra_params_enabled);
+        assert_eq!(created.gemini_extra_params, input.gemini_extra_params);
+
+        input.gemini_extra_params = serde_json::json!({
+            "generationConfig": {"topP": 0.8}
+        });
+        let updated = store
+            .update_model(&created.model_hash, &input)
+            .await
+            .unwrap();
+        assert!(updated.gemini_extra_params_enabled);
+        assert_eq!(updated.gemini_extra_params, input.gemini_extra_params);
     }
 }

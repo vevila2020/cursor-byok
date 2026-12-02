@@ -1,7 +1,7 @@
 {
   "name": "cursor-byok-desktop",
-  "version": "1.1.1",
-  "description": "Cursor BYOK desktop management application",
+  "version": "1.2.0",
+  "description": "BYOK Manager for Grok Build desktop application",
   "type": "module",
   "scripts": {
     "start": "vite",

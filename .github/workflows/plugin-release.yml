@@ -100,5 +100,5 @@ jobs:
             "dist/${SLUG}-${VERSION}.zip" \
             "dist/${SLUG}-${VERSION}.zip.sig" \
             --title "${SLUG} v${VERSION}" \
-            --notes "Independently released Cursor BYOK plugin update." \
+            --notes "Independently released plugin update for BYOK Manager for Grok Build." \
             --prerelease

@@ -54,7 +54,20 @@ pub async fn channel(store: &Store, calls: Vec<Value>) -> Fixture {
         )
         .with_state(Channel { bodies, calls });
     let server = tokio::spawn(async move { axum::serve(listener, routes).await.unwrap() });
-    let config:ModelConfigInput=serde_json::from_value(json!({"display_name":"Native","type":"gemini","base_url":url,"model_id":"models/channel-alias","api_key":"channel-secret","tooltip_data":"Gemini"})).unwrap();
+    let config: ModelConfigInput = serde_json::from_value(json!({
+        "display_name": "Native",
+        "type": "gemini",
+        "base_url": url,
+        "model_id": "models/channel-alias",
+        "api_key": "channel-secret",
+        "tooltip_data": "Gemini",
+        "gemini_extra_params_enabled": true,
+        "gemini_extra_params": {
+            "generationConfig": {"temperature": 0.35},
+            "safetySettings": [{"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"}]
+        }
+    }))
+    .unwrap();
     let model = store.create_model(&config).await.unwrap();
     assert_eq!(model.model_type, ModelType::Gemini);
     assert_eq!(model.model_id, MODEL);

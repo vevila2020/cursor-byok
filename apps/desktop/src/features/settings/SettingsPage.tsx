@@ -186,7 +186,7 @@ export function SettingsPage() {
           <div className={styles.portFields}>
             {editingPorts ? <><FormField
               label={t("代理端口")}
-              hint={t("Cursor 使用的本地代理端口；填写 0 时启动时随机选择。")}
+              hint={t("Grok Build 使用的本地代理端口；填写 0 时启动时随机选择。")}
             >
               <TextInput
                 type="number"

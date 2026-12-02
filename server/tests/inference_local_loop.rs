@@ -44,6 +44,8 @@ fn model_input() -> ModelConfigInput {
         custom_headers: json!({}),
         anthropic_extra_params_enabled: false,
         anthropic_extra_params: json!({}),
+        gemini_extra_params_enabled: false,
+        gemini_extra_params: json!({}),
         context_window_tokens: None,
         max_completion_tokens: None,
         anthropic_max_tokens: None,
@@ -695,12 +697,15 @@ async fn gemini_discovery_connectivity_and_local_parallel_tools() {
         .unwrap();
     assert_eq!(tested.output, "all done");
     assert_eq!(tested.output_tokens, 4);
-    assert!(channel
-        .requests
-        .try_recv()
-        .unwrap()
-        .get("generationConfig")
-        .is_none());
+    let connectivity_request = channel.requests.try_recv().unwrap();
+    assert_eq!(
+        connectivity_request["generationConfig"]["temperature"],
+        0.35
+    );
+    assert_eq!(
+        connectivity_request["safetySettings"][0]["threshold"],
+        "BLOCK_NONE"
+    );
     let registry = InferenceRegistry::new(
         store.clone(),
         channel.provider.clone(),
@@ -731,7 +736,8 @@ async fn gemini_discovery_connectivity_and_local_parallel_tools() {
         .await
         .unwrap();
     assert!(drain_invocation(&mut output).await.error.is_none());
-    let _first = channel.requests.try_recv().unwrap();
+    let first = channel.requests.try_recv().unwrap();
+    assert_eq!(first["generationConfig"]["temperature"], 0.35);
     let calls = ["upstream-B", "upstream-A"]
         .into_iter()
         .map(|id| InferenceToolCall {
@@ -780,6 +786,7 @@ async fn gemini_discovery_connectivity_and_local_parallel_tools() {
     let end = drain_invocation(&mut output).await;
     assert!(end.error.is_none(), "{:?}", end.error);
     let second = channel.requests.try_recv().unwrap();
+    assert_eq!(second["generationConfig"]["temperature"], 0.35);
     assert_eq!(second["contents"][0]["parts"][1], parts[0]);
     assert_eq!(second["contents"][0]["parts"][2], parts[1]);
     let responses = second["contents"][1]["parts"].as_array().unwrap();

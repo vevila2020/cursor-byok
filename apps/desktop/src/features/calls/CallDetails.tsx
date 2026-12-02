@@ -12,8 +12,8 @@ export function CallDetails({ detail }: { detail: CallDetail }) {
   const responseBytes = chunks.reduce((total, chunk) => total + chunk.byte_count, 0);
   const fields: Array<[string, string | number]> = [
     ["Call ID", call.call_id],
-    [t("调用类型"), call.call_kind === "cursor_official" ? t("Cursor 官方") : "LLM"],
-    [t("路由"), call.route === "cursor_official" ? t("Cursor 官方") : "BYOK"],
+    [t("调用类型"), call.call_kind === "cursor_official" ? t("Grok Build 官方") : "LLM"],
+    [t("路由"), call.route === "cursor_official" ? t("Grok Build 官方") : "BYOK"],
     ["Run ID", call.run_id],
     ["Conversation ID", call.conversation_id],
     [t("上游调用序号"), call.provider_call_index],
@@ -66,12 +66,12 @@ export function CallDetails({ detail }: { detail: CallDetail }) {
     </section> },
   ];
 
-  if (cursorTrace) tabs.push({ value: "cursor-trace", label: t("Cursor 追踪"), content: <section>
+  if (cursorTrace) tabs.push({ value: "cursor-trace", label: t("Grok Build 追踪"), content: <section>
       <div className={styles.meta}>
         Request ID：{cursorTrace.trace.request_id} · {t("工件数")}：{cursorTrace.artifacts.length}
       </div>
       <JsonEditor
-        ariaLabel={t("Cursor 追踪")}
+        ariaLabel={t("Grok Build 追踪")}
         value={JSON.stringify({ trace: cursorTrace.trace, artifacts: cursorTrace.artifacts })}
         readOnly
         detail

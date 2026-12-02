@@ -76,6 +76,7 @@ const calls: LlmCall[] = Array.from({ length: 24 }, (_, index) => {
 
 let harnessStatus: CursorHarnessStatus = {
   platform: "macos",
+  cursor_running: false,
   ca: "ready",
   configured_models: models.length,
   enabled_models: models.length,
@@ -129,7 +130,13 @@ export function installDemoApi() {
     if (path.startsWith("/llm-calls/")) return json(createCallDetail(path.slice("/llm-calls/".length)));
     if (path === "/harness/cursor/status") return json(harnessStatus);
     if (path === "/harness/cursor/ca/initialize") return json(harnessStatus);
-    if (path === "/harness/cursor/launch") return empty();
+    if (path === "/harness/cursor/launch") {
+      const confirmRestart = Boolean((body as { confirm_restart?: unknown } | null)?.confirm_restart);
+      if (harnessStatus.cursor_running && !confirmRestart) return json("confirmation_required");
+      const result = harnessStatus.cursor_running ? "restarted" : "started";
+      harnessStatus = { ...harnessStatus, cursor_running: true };
+      return json(result);
+    }
     if (path === "/harness/cursor/enabled") {
       const enabled = Boolean((body as { enabled?: unknown } | null)?.enabled);
       harnessStatus = {
@@ -216,6 +223,8 @@ function createModel({ hash, order, name, type, url, modelId, endpoint = "/v1/re
     custom_headers: {},
     anthropic_extra_params_enabled: false,
     anthropic_extra_params: {},
+    gemini_extra_params_enabled: false,
+    gemini_extra_params: {},
     context_window_tokens: 200_000,
     max_completion_tokens: type === "openai" ? 32_000 : null,
     anthropic_max_tokens: type === "anthropic" ? 32_000 : null,

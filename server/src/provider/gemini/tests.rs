@@ -78,6 +78,51 @@ fn text_images_and_explicit_output_limit_are_encoded() {
 }
 
 #[test]
+fn gemini_extra_params_merge_into_the_native_request_body() {
+    let mut request = ModelRequest {
+        prompt: PromptSpec {
+            instructions: String::new(),
+            tools: vec![],
+        },
+        model: ModelSpec::new("test"),
+        history: vec![],
+    };
+    request.model.max_output_tokens = Some(123);
+    request.model.extra_params = json!({
+        "generationConfig": {
+            "temperature": 0.2,
+            "topP": 0.8,
+            "maxOutputTokens": 456
+        },
+        "safetySettings": [{"category":"HARM_CATEGORY_HARASSMENT","threshold":"BLOCK_NONE"}]
+    });
+
+    let body = request::body(&request, None).unwrap();
+
+    assert_eq!(body["generationConfig"]["temperature"], 0.2);
+    assert_eq!(body["generationConfig"]["topP"], 0.8);
+    assert_eq!(body["generationConfig"]["maxOutputTokens"], 456);
+    assert_eq!(body["safetySettings"][0]["threshold"], "BLOCK_NONE");
+}
+
+#[test]
+fn gemini_extra_params_cannot_replace_cursor_content_or_use_invalid_generation_config() {
+    let mut request = ModelRequest {
+        prompt: PromptSpec {
+            instructions: String::new(),
+            tools: vec![],
+        },
+        model: ModelSpec::new("test"),
+        history: vec![],
+    };
+    request.model.extra_params = json!({"contents": []});
+    assert!(request::body(&request, None).is_err());
+
+    request.model.extra_params = json!({"generationConfig": []});
+    assert!(request::body(&request, None).is_err());
+}
+
+#[test]
 fn truncated_filtered_and_unfinished_streams_never_emit_tools() {
     let candidate = json!({"content":{"parts":[{"functionCall":{"name":"Read","args":{}}}]}});
     for reason in [

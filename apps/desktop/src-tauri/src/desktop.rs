@@ -124,7 +124,7 @@ fn create_main_window(
         .parse()
         .expect("local frontend URL");
     let builder = WebviewWindowBuilder::new(app, MAIN_WINDOW_LABEL, WebviewUrl::External(url))
-        .title("Cursor BYOK")
+        .title("BYOK Manager for Grok Build")
         // 顶部动作区(接管开关、启动 Cursor、分组和测试按钮)在 820px 下会覆盖页面标题,
         // 默认与最小尺寸保持一致以保证标题完整可见。
         .inner_size(960.0, 600.0)

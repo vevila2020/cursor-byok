@@ -121,6 +121,8 @@ pub struct ModelConfigInput {
     pub anthropic_extra_params_enabled: bool,
     #[serde(default = "empty_object")]
     pub anthropic_extra_params: serde_json::Value,
+    pub gemini_extra_params_enabled: bool,
+    pub gemini_extra_params: serde_json::Value,
     pub context_window_tokens: Option<u64>,
     pub max_completion_tokens: Option<u64>,
     pub anthropic_max_tokens: Option<u64>,
@@ -150,6 +152,8 @@ pub struct ModelConfig {
     pub custom_headers: serde_json::Value,
     pub anthropic_extra_params_enabled: bool,
     pub anthropic_extra_params: serde_json::Value,
+    pub gemini_extra_params_enabled: bool,
+    pub gemini_extra_params: serde_json::Value,
     pub context_window_tokens: Option<u64>,
     pub max_completion_tokens: Option<u64>,
     pub anthropic_max_tokens: Option<u64>,
@@ -202,6 +206,7 @@ impl ModelConfig {
             ModelType::Anthropic if self.anthropic_extra_params_enabled => {
                 &self.anthropic_extra_params
             }
+            ModelType::Gemini if self.gemini_extra_params_enabled => &self.gemini_extra_params,
             _ => empty_object_ref(),
         }
     }
@@ -254,6 +259,7 @@ pub fn normalize_model_input(input: &ModelConfigInput) -> Result<ModelConfigInpu
     };
     validate_object(&input.openai_extra_params, "OpenAI extra params")?;
     validate_object(&input.anthropic_extra_params, "Anthropic extra params")?;
+    validate_gemini_extra_params(&input.gemini_extra_params)?;
     validate_headers(&input.custom_headers)?;
 
     let normalized = ModelConfigInput {
@@ -283,6 +289,13 @@ pub fn normalize_model_input(input: &ModelConfigInput) -> Result<ModelConfigInpu
             && input.anthropic_extra_params_enabled,
         anthropic_extra_params: if input.model_type == ModelType::Anthropic {
             input.anthropic_extra_params.clone()
+        } else {
+            empty_object()
+        },
+        gemini_extra_params_enabled: input.model_type == ModelType::Gemini
+            && input.gemini_extra_params_enabled,
+        gemini_extra_params: if input.model_type == ModelType::Gemini {
+            input.gemini_extra_params.clone()
         } else {
             empty_object()
         },
@@ -505,6 +518,22 @@ fn validate_object(value: &serde_json::Value, label: &str) -> Result<()> {
     } else {
         Err(Error::Config(format!("{label} must be a JSON object")))
     }
+}
+
+fn validate_gemini_extra_params(value: &serde_json::Value) -> Result<()> {
+    validate_object(value, "Gemini extra params")?;
+    let params = value.as_object().expect("validated object");
+    for field in ["contents", "systemInstruction", "tools"] {
+        if params.contains_key(field) {
+            return Err(Error::Config(format!(
+                "Gemini extra params cannot replace {field}"
+            )));
+        }
+    }
+    if let Some(generation_config) = params.get("generationConfig") {
+        validate_object(generation_config, "Gemini generationConfig")?;
+    }
+    Ok(())
 }
 
 fn validate_headers(value: &serde_json::Value) -> Result<()> {

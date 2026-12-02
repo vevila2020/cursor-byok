@@ -1,6 +1,6 @@
-# Cursor BYOK
+# BYOK Manager for Grok Build
 
-运行在本机的 Cursor 模型网关，让 Cursor 使用你配置的 OpenAI、Anthropic 兼容 API 或 Gemini 原生 API。
+运行在本机的 BYOK 模型网关，让 Grok Build 客户端使用你配置的 OpenAI、Anthropic 兼容 API 或 Gemini 原生 API。
 
 **作者：Elias**
 
@@ -11,7 +11,7 @@
 - 自定义 API 地址、密钥和模型 ID。
 - 支持 OpenAI Responses、OpenAI Chat Completions、Anthropic Messages 和 Gemini GenerateContent 协议。
 - 添加、编辑、分组、排序模型，并测试连接。
-- 使用 Cursor Agent 的工具调用、Skills、MCP 和多轮对话。
+- 在 Grok Build 中使用 Agent 工具调用、Skills、MCP 和多轮对话。
 - 查看请求详情、Token 用量、缓存命中和连接性能。
 - 支持 Windows、macOS 和 Linux。
 
@@ -20,14 +20,14 @@
 ## 快速开始
 
 1. 从 [GitHub Releases](https://github.com/vevila2020/cursor-byok/releases/latest) 下载适合你操作系统的安装包。
-2. 启动 Cursor BYOK，打开 **模型配置 → Cursor**，按提示初始化本地 CA 证书。
+2. 启动 BYOK Manager for Grok Build，打开 **模型配置 → Grok Build**，按提示初始化本地 CA 证书。
 3. 添加模型并选择 **EliasApi** 预设，也可以手动填写服务商的服务器地址。
 4. 在 **API Key** 下方点击 **获取密钥**，打开[密钥管理页面](https://subapi.elias.kdns.fr/keys)，将获得的密钥填入输入框。
 5. 选择请求协议，填写模型名称、显示名称和备注；也可以点击 **获取模型** 读取可用模型列表。
-6. 点击 **保存并测试**。测试通过后开启 **接管 Cursor**，并保持 Cursor BYOK 运行。
-7. 完全退出并重新启动 Cursor，新建对话，手动选择配置好的模型。
+6. 点击 **保存并测试**。测试通过后开启 **Grok Build 接管**，并保持 BYOK Manager for Grok Build 运行。
+7. 完全退出并重新启动 Grok Build，新建对话，手动选择配置好的模型。
 
-首次配置或升级 Cursor 后需要重启 Cursor。**Auto** 使用 Cursor 官方模型，使用自己的 API 时请明确选择已配置的模型。
+首次配置或升级 Grok Build 后需要重启 Grok Build。**Auto** 使用 Grok Build 官方模型，使用自己的 API 时请明确选择已配置的模型。
 
 也可以手动填写其他服务商的 Base URL 和 API Key。分组设置同样提供 **获取密钥** 按钮，修改后保存即可应用到组内模型。
 
@@ -46,7 +46,7 @@
 - **使用完整请求地址**：仅在填写完整接口 URL 时开启。
 - **API Key**：填写对应服务商签发的密钥。
 - **模型名称**：填写服务商接受的准确模型 ID。
-- **显示名称和备注**：设置 Cursor 模型列表中的名称与说明。
+- **显示名称和备注**：设置 Grok Build 模型列表中的名称与说明。
 
 每个模型还可以单独设置上下文窗口、最大输出、推理强度、自定义 Headers 和额外请求参数。
 
@@ -55,15 +55,15 @@
 ## 工作方式
 
 ```text
-Cursor 客户端
+Grok Build 客户端
     │ Agent 请求与工具执行结果
     ▼
-Cursor BYOK 本地服务
+BYOK Manager for Grok Build 本地服务
     │ OpenAI / Anthropic 兼容请求
     ▼
 你配置的模型 API
     │ 模型响应与工具调用
-    └──────────────────────────► 经本地服务返回 Cursor
+    └──────────────────────────► 经本地服务返回 Grok Build
 ```
 
 ## 项目结构

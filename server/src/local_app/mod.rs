@@ -54,6 +54,7 @@ pub enum IntegrationState {
 #[derive(Clone, Debug, Serialize)]
 pub struct CursorHarnessStatus {
     pub platform: &'static str,
+    pub cursor_running: bool,
     pub ca: CaState,
     pub configured_models: usize,
     pub enabled_models: usize,
@@ -61,6 +62,19 @@ pub struct CursorHarnessStatus {
     pub settings_applied: bool,
     pub proxy_url: Option<String>,
     pub ca_install_command: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub struct LaunchCursor {
+    pub confirm_restart: bool,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CursorLaunchResult {
+    Started,
+    ConfirmationRequired,
+    Restarted,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -80,6 +94,7 @@ struct Inner {
     backend_addr: RwLock<Option<SocketAddr>>,
     tab_mode: Arc<RwLock<TabMode>>,
     proxy: Mutex<ProxyRuntime>,
+    cursor_launch: Mutex<()>,
 }
 
 impl CursorHarness {
@@ -92,6 +107,7 @@ impl CursorHarness {
                 backend_addr: RwLock::new(None),
                 tab_mode: Arc::new(RwLock::new(TabMode::default())),
                 proxy: Mutex::new(ProxyRuntime::default()),
+                cursor_launch: Mutex::new(()),
             }),
         })
     }
@@ -119,6 +135,7 @@ impl CursorHarness {
         {
             self.enable().await?;
         }
+        let cursor_running = process::cursor_running().await?;
         let proxy = self.inner.proxy.lock().await;
         let proxy_url = proxy.url();
         let settings_applied = proxy_url
@@ -133,6 +150,7 @@ impl CursorHarness {
         };
         Ok(CursorHarnessStatus {
             platform: std::env::consts::OS,
+            cursor_running,
             ca,
             configured_models,
             enabled_models,
@@ -152,8 +170,18 @@ impl CursorHarness {
         self.status().await
     }
 
-    pub async fn launch_cursor(&self) -> Result<()> {
-        process::launch_cursor().await
+    pub async fn launch_cursor(&self, confirm_restart: bool) -> Result<CursorLaunchResult> {
+        let _launch = self.inner.cursor_launch.lock().await;
+        if process::cursor_running().await? {
+            if !confirm_restart {
+                return Ok(CursorLaunchResult::ConfirmationRequired);
+            }
+            process::restart_cursor().await?;
+            return Ok(CursorLaunchResult::Restarted);
+        }
+
+        process::launch_cursor().await?;
+        Ok(CursorLaunchResult::Started)
     }
 
     pub async fn set_enabled(&self, enabled: bool) -> Result<CursorHarnessStatus> {

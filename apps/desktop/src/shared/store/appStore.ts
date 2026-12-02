@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { api, type CursorHarnessStatus, type LlmCall, type Model, type ModelInput, type Overview, type PluginDescriptor, type PluginRuntimeStatus, type PluginUpdateInfo, type PortSettings, type TokenPricingSettings } from "../api";
+import { api, type CursorHarnessStatus, type CursorLaunchResult, type LlmCall, type Model, type ModelInput, type Overview, type PluginDescriptor, type PluginRuntimeStatus, type PluginUpdateInfo, type PortSettings, type TokenPricingSettings } from "../api";
 import { applyTheme, isThemeId, type ThemeId } from "../theme/theme";
 
 export const DEFAULT_TOKEN_PRICING: TokenPricingSettings = {
@@ -128,6 +128,10 @@ export const appStore = {
       return null;
     } finally { update({ cursorBusy: false }); }
   },
+  async refreshCursorHarness() {
+    try { update({ cursorHarness: await api.cursorHarness() }); }
+    catch (cause) { update({ error: cause instanceof Error ? cause.message : String(cause) }); }
+  },
   async initializePluginRuntime() {
     update({ error: null });
     try {
@@ -196,10 +200,18 @@ export const appStore = {
     catch (cause) { update({ error: cause instanceof Error ? cause.message : String(cause) }); }
     finally { update({ cursorBusy: false }); }
   },
-  async launchCursor() {
+  async launchCursor(confirmRestart: boolean): Promise<CursorLaunchResult | null> {
     update({ cursorBusy: true, error: null });
-    try { await api.launchCursor(); return true; }
-    catch (cause) { update({ error: cause instanceof Error ? cause.message : String(cause) }); return false; }
+    try {
+      const result = await api.launchCursor(confirmRestart);
+      if (result !== "confirmation_required" && snapshot.cursorHarness) {
+        update({ cursorHarness: { ...snapshot.cursorHarness, cursor_running: true } });
+      }
+      return result;
+    } catch (cause) {
+      update({ error: cause instanceof Error ? cause.message : String(cause) });
+      return null;
+    }
     finally { update({ cursorBusy: false }); }
   },
   async createModels(models: ModelInput[]) {
