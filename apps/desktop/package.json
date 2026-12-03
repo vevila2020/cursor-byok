@@ -1,6 +1,6 @@
 {
   "name": "cursor-byok-desktop",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "BYOK Manager for Grok Build desktop application",
   "type": "module",
   "scripts": {

@@ -10,6 +10,18 @@
 
   &[data-fixed="title"] {
     --scroll-shadow-top-start: calc(var(--app-content-top) - 6px);
+
+    &::before {
+      position: absolute;
+      z-index: 20;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: var(--app-content-top);
+      background: var(--vscode-editor-background);
+      content: "";
+      pointer-events: none;
+    }
   }
 }
 

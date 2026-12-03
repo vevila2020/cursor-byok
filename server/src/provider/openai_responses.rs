@@ -219,7 +219,9 @@ impl Provider for OpenAiResponsesProvider {
                     "response.completed" => {
                         if let Some(usage) = value.pointer("/response/usage") { yield ModelEvent::Usage(responses_usage(usage)); }
                         if thinking_open { thinking_open = false; yield ModelEvent::ThinkingEnd; }
-                        for event in text.finish(&tools) { yield event; }
+                        let (text_events, has_text_tool) = text.finish(&mut tools)?;
+                        saw_tool |= has_text_tool;
+                        for event in text_events { yield event; }
                         for (index, tool) in tools.iter_mut().filter(|(_, tool)| tool.started && !tool.ended) {
                             tool.ended = true;
                             yield ModelEvent::ToolCallEnd { index: *index };
@@ -240,7 +242,9 @@ impl Provider for OpenAiResponsesProvider {
                     }
                     "response.incomplete" => {
                         if thinking_open { thinking_open = false; yield ModelEvent::ThinkingEnd; }
-                        for event in text.finish(&tools) { yield event; }
+                        let (text_events, has_text_tool) = text.finish(&mut tools)?;
+                        saw_tool |= has_text_tool;
+                        for event in text_events { yield event; }
                         for (index, tool) in tools.iter_mut().filter(|(_, tool)| tool.started && !tool.ended) {
                             tool.ended = true;
                             yield ModelEvent::ToolCallEnd { index: *index };
@@ -253,7 +257,9 @@ impl Provider for OpenAiResponsesProvider {
             }
             if !terminal && saw_completed_item {
                 if thinking_open { yield ModelEvent::ThinkingEnd; }
-                for event in text.finish(&tools) { yield event; }
+                let (text_events, has_text_tool) = text.finish(&mut tools)?;
+                saw_tool |= has_text_tool;
+                for event in text_events { yield event; }
                 if tools.values().any(|tool| !tool.ended) {
                     Err(Error::Provider("OpenAI Responses stream ended with an incomplete tool call".into()))?;
                 }

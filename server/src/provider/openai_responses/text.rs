@@ -1,7 +1,10 @@
 //! Reconcile Responses text deltas and snapshots before publishing visible text.
-use super::{deepseek::ToolEcho, ModelEvent, ResponseToolState};
+use super::{
+    deepseek::{ToolEcho, ToolEchoPart},
+    update_response_tool, ModelEvent, ResponseToolArguments, ResponseToolState,
+};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default)]
 pub(super) struct ResponseText {
@@ -29,8 +32,14 @@ impl ResponseText {
         let has_tools = request["tools"]
             .as_array()
             .is_some_and(|tools| !tools.is_empty());
+        let allowed_tools = request["tools"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|tool| tool["name"].as_str().map(str::to_owned))
+            .collect::<BTreeSet<_>>();
         Self {
-            tool_echo: (is_deepseek && has_tools).then(ToolEcho::default),
+            tool_echo: (is_deepseek && has_tools).then(|| ToolEcho::new(allowed_tools)),
             ..Self::default()
         }
     }
@@ -89,15 +98,44 @@ impl ResponseText {
         std::mem::take(&mut self.open).then_some(ModelEvent::TextEnd)
     }
 
-    pub(super) fn finish(&mut self, tools: &BTreeMap<usize, ResponseToolState>) -> Vec<ModelEvent> {
+    pub(super) fn finish(
+        &mut self,
+        tools: &mut BTreeMap<usize, ResponseToolState>,
+    ) -> crate::Result<(Vec<ModelEvent>, bool)> {
         let mut events = Vec::new();
+        let mut synthesized_tool = false;
         if let Some(echo) = self.tool_echo.take() {
-            let visible = echo.finish(tools);
-            if !visible.is_empty() {
-                events = self.emit(visible);
+            let mut next_tool_index = tools
+                .keys()
+                .next_back()
+                .map_or(0, |index| index.saturating_add(1));
+            for part in echo.finish(tools) {
+                match part {
+                    ToolEchoPart::Text(visible) => {
+                        if !visible.is_empty() {
+                            events.extend(self.emit(visible));
+                        }
+                    }
+                    ToolEchoPart::ToolCall { name, arguments } => {
+                        if let Some(end) = self.end() {
+                            events.push(end);
+                        }
+                        let call_id = format!("deepseek-text-{next_tool_index}");
+                        let item = serde_json::json!({"call_id":call_id, "name":name});
+                        events.extend(update_response_tool(
+                            next_tool_index,
+                            &item,
+                            ResponseToolArguments::Snapshot(&arguments),
+                            true,
+                            tools,
+                        )?);
+                        next_tool_index = next_tool_index.saturating_add(1);
+                        synthesized_tool = true;
+                    }
+                }
             }
         }
         events.extend(self.end());
-        events
+        Ok((events, synthesized_tool))
     }
 }

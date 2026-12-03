@@ -46,11 +46,26 @@ async fn replay(model: &str, frames: &[Value]) -> Vec<ModelEvent> {
             history: vec![],
             prompt: PromptSpec {
                 instructions: String::new(),
-                tools: vec![ToolDefinition {
-                    name: "Read".into(),
-                    description: String::new(),
-                    parameters: json!({"type":"object"}),
-                }],
+                tools: vec![
+                    ToolDefinition {
+                        name: "Read".into(),
+                        description: String::new(),
+                        parameters: json!({"type":"object"}),
+                    },
+                    ToolDefinition {
+                        name: "Shell".into(),
+                        description: String::new(),
+                        parameters: json!({
+                            "type":"object",
+                            "required":["command","description"],
+                            "properties":{
+                                "command":{"type":"string"},
+                                "description":{"type":"string"},
+                                "working_directory":{"type":"string"}
+                            }
+                        }),
+                    },
+                ],
             },
         },
     };
@@ -172,4 +187,56 @@ async fn deepseek_removes_snapshot_only_dsml_on_completed_item_eof() {
     );
     let other = replay("gpt-test", &frames).await;
     assert_eq!(visible_text(&other), format!("中文一{dsml}中文二"));
+}
+
+#[tokio::test]
+async fn deepseek_executes_tool_calls_returned_as_text_instead_of_function_events() {
+    let arguments = json!({
+        "command": "Get-ChildItem -Force",
+        "description": "List project files",
+        "working_directory": "C:\\workspace"
+    });
+    let echoed_call = format!(
+        "<tool_call>{}</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>",
+        json!({"name":"Shell","arguments":arguments})
+    );
+    let response_text = format!("我先检查项目目录。\n{echoed_call}");
+    let tool_call_start = response_text.find("<tool_call>").unwrap();
+    let first_split = tool_call_start + "<tool_".len();
+    let second_split = first_split + "call>{\"name\":\"Shell\"".len();
+    let frames = [
+        json!({"type":"response.output_text.delta","delta":&response_text[..first_split]}),
+        json!({"type":"response.output_text.delta","delta":&response_text[first_split..second_split]}),
+        json!({"type":"response.output_text.delta","delta":&response_text[second_split..]}),
+        json!({"type":"response.output_text.done","text":response_text}),
+        json!({"type":"response.completed"}),
+    ];
+
+    let events = replay("deepseek-v4.1-flash", &frames).await;
+
+    assert_eq!(visible_text(&events), "我先检查项目目录。\n");
+    let calls = events
+        .iter()
+        .filter_map(|event| match event {
+            ModelEvent::ToolCallStart {
+                index,
+                call_id,
+                name,
+            } => Some((*index, call_id.clone(), name.clone())),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls[0].0, 0);
+    assert_eq!(calls[0].2, "Shell");
+    assert!(!calls[0].1.is_empty());
+    assert!(events.contains(&ModelEvent::ToolCallArgumentsDelta {
+        index: 0,
+        delta: arguments.to_string(),
+    }));
+    assert!(events.contains(&ModelEvent::ToolCallEnd { index: 0 }));
+    assert_eq!(
+        events.last(),
+        Some(&ModelEvent::Done(FinishReason::ToolUse))
+    );
 }
