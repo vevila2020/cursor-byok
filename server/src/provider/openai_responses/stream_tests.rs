@@ -1,0 +1,175 @@
+use super::*;
+use crate::{
+    config::ProviderKind,
+    model::{ModelRequest, ModelSpec, PromptSpec, ToolDefinition},
+};
+use futures_util::TryStreamExt;
+use std::time::Duration;
+
+async fn replay(model: &str, frames: &[Value]) -> Vec<ModelEvent> {
+    let body: String = frames
+        .iter()
+        .map(|frame| format!("data: {frame}\n\n"))
+        .collect();
+    let app = axum::Router::new().route(
+        "/responses",
+        axum::routing::post(move || async {
+            (
+                [(axum::http::header::CONTENT_TYPE, "text/event-stream")],
+                body,
+            )
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let request_url = format!("http://{}/responses", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let config = ProviderConfig {
+        kind: ProviderKind::OpenAiResponses,
+        request_url,
+        api_key: "test".into(),
+        custom_headers: Default::default(),
+        max_output_tokens: None,
+        request_timeout: Duration::from_secs(5),
+        allowed_body_fields: None,
+    };
+    let provider = OpenAiResponsesProvider::new(
+        reqwest::Client::builder().no_proxy().build().unwrap(),
+        config,
+    );
+    let invocation = ModelInvocation {
+        call_id: "turn".into(),
+        run_id: "run".into(),
+        conversation_id: "conversation".into(),
+        provider_call_index: 1,
+        request: ModelRequest {
+            model: ModelSpec::new(model),
+            history: vec![],
+            prompt: PromptSpec {
+                instructions: String::new(),
+                tools: vec![ToolDefinition {
+                    name: "Read".into(),
+                    description: String::new(),
+                    parameters: json!({"type":"object"}),
+                }],
+            },
+        },
+    };
+    let events = provider
+        .stream(invocation, Default::default())
+        .try_collect()
+        .await
+        .unwrap();
+    server.abort();
+    events
+}
+
+fn visible_text(events: &[ModelEvent]) -> String {
+    events
+        .iter()
+        .filter_map(|event| match event {
+            ModelEvent::TextDelta(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn deepseek_responses_keep_text_and_structured_tools_without_echoed_markup() {
+    let arguments = r#"{"path":"src/main.rs"}"#;
+    let call =
+        json!({"type":"function_call", "name":"Read", "call_id":"read-1", "arguments":arguments});
+    let echo = r#"<tool_call>{"name":"Read","arguments":{"path":"src/main.rs"}}"#;
+    let mut frames = Vec::new();
+    for delta in ["先看入口。\n", "<to", &echo[3..], "</｜｜DSML｜｜ paramet"] {
+        frames.push(json!({"type":"response.output_text.delta", "delta":delta}));
+    }
+    frames.extend([
+        json!({"type":"response.output_text.done","text":format!("先看入口。\n{echo}</｜｜DSML｜｜ paramet")}),
+        json!({"type":"response.reasoning_text.delta","delta":"核对目录"}),
+        json!({"type":"response.reasoning_text.done"}),
+        json!({"type":"response.output_item.added","output_index":1,"item":call}),
+        json!({"type":"response.function_call_arguments.delta","output_index":1,"delta":arguments}),
+        json!({"type":"response.output_item.done","output_index":1,"item":call}),
+        json!({"type":"response.output_text.delta","output_index":2,"delta":"er>\n</｜｜DSML｜｜ invoke>\n"}),
+        json!({"type":"response.output_text.done","output_index":2,"text":"er>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>"}),
+        json!({"type":"response.completed"}),
+    ]);
+    let events = replay("deepseek-v4.1-flash", &frames).await;
+    assert_eq!(visible_text(&events), "先看入口。\n");
+    assert!(events.contains(&ModelEvent::ThinkingDelta("核对目录".into())));
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| matches!(e, ModelEvent::ToolCallStart { .. }))
+            .count(),
+        1
+    );
+    assert!(events.contains(&ModelEvent::ToolCallStart {
+        index: 1,
+        call_id: "read-1".into(),
+        name: "Read".into()
+    }));
+    assert!(events.contains(&ModelEvent::ToolCallArgumentsDelta {
+        index: 1,
+        delta: arguments.into()
+    }));
+    assert!(events.contains(&ModelEvent::ToolCallEnd { index: 1 }));
+    assert_eq!(
+        events.last(),
+        Some(&ModelEvent::Done(FinishReason::ToolUse))
+    );
+}
+
+#[tokio::test]
+async fn deepseek_preserves_literal_or_unmatched_tool_examples_and_chinese() {
+    let literal = r#"<tool_call>{"name":"Read","arguments":{"path":"example.rs"}}</tool_call>"#;
+    let call = json!({"type":"function_call","call_id":"real","name":"Read","arguments":r#"{"path":"different.rs"}"#});
+    for (model, with_call, ending) in [
+        ("deepseek-v4.1-flash", false, "response.completed"),
+        ("DeepSeek/DeepSeek-V4.1-Flash", true, "response.incomplete"),
+        ("gpt-test", true, "response.completed"),
+    ] {
+        let mut frames = vec![
+            json!({"type":"response.output_text.delta","delta":"比较 x <"}),
+            json!({"type":"response.output_text.delta","delta":" y，再看 "}),
+            json!({"type":"response.output_text.done","content_index":1,"text":literal}),
+        ];
+        if with_call {
+            frames.push(json!({"type":"response.output_item.done","output_index":1,"item":call}));
+        }
+        frames.push(json!({"type":ending}));
+        let events = replay(model, &frames).await;
+        assert_eq!(visible_text(&events), format!("比较 x < y，再看 {literal}"));
+        let plain = events
+            .iter()
+            .filter_map(|e| match e {
+                ModelEvent::TextDelta(text) => Some(text.as_str()),
+                _ => None,
+            })
+            .take(2)
+            .collect::<String>();
+        assert_eq!(plain, "比较 x < y，再看 ");
+    }
+}
+
+#[tokio::test]
+async fn deepseek_removes_snapshot_only_dsml_on_completed_item_eof() {
+    let dsml = "<｜｜DSML｜｜calls><｜｜DSML｜｜invoke name=\"Read\"><｜｜DSML｜｜parameter name=\"path\">a.rs</｜｜DSML｜｜parameter></｜｜DSML｜｜invoke></｜｜DSML｜｜calls>";
+    let item = json!({"type":"message","content":[
+        {"type":"output_text","text":"中文一"},
+        {"type":"output_text","text":format!("{dsml}中文二")}
+    ]});
+    let frames = [
+        json!({"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"中文"}),
+        json!({"type":"response.output_item.done","output_index":0,"item":item}),
+        json!({"type":"response.output_item.done","output_index":1,"item":{"type":"function_call","name":"Read","call_id":"real","arguments":r#"{"path":"a.rs"}"#}}),
+    ];
+    let events = replay("deepseek-v4.1-flash", &frames).await;
+    assert_eq!(visible_text(&events), "中文一中文二");
+    assert_eq!(
+        events.last(),
+        Some(&ModelEvent::Done(FinishReason::ToolUse))
+    );
+    let other = replay("gpt-test", &frames).await;
+    assert_eq!(visible_text(&other), format!("中文一{dsml}中文二"));
+}

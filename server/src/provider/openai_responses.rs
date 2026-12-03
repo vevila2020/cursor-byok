@@ -1,9 +1,14 @@
 //! Implements the OpenAI Responses provider adapter.
+mod deepseek;
+mod text;
+
+use self::text::{text_index, ResponseText};
 use async_stream::try_stream;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use eventsource_stream::Eventsource;
 use futures_util::StreamExt;
 use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
 
 use crate::{
     config::ProviderConfig,
@@ -111,10 +116,9 @@ impl Provider for OpenAiResponsesProvider {
                 });
             let source = chunks.eventsource();
             futures_util::pin_mut!(source);
-            let mut text_open = false;
-            let mut text = String::new();
+            let mut text = ResponseText::new(&body);
             let mut thinking_open = false;
-            let mut tools = std::collections::BTreeMap::<usize, ResponseToolState>::new();
+            let mut tools = BTreeMap::<usize, ResponseToolState>::new();
             let mut reasoning_items = Vec::new();
             let mut saw_tool = false;
             let mut saw_completed_item = false;
@@ -135,17 +139,15 @@ impl Provider for OpenAiResponsesProvider {
                 match kind {
                     "response.output_text.delta" => {
                         if thinking_open { thinking_open = false; yield ModelEvent::ThinkingEnd; }
-                        if !text_open { text_open = true; yield ModelEvent::TextStart; }
                         if let Some(delta) = value.get("delta").and_then(Value::as_str) {
-                            text.push_str(delta);
-                            yield ModelEvent::TextDelta(delta.into());
+                            for event in text.delta(text_index(&value), delta) { yield event; }
                         }
                     }
                     "response.output_text.done" => {
                         if let Some(final_text) = value.get("text").and_then(Value::as_str) {
-                            for event in reconcile_response_text(&mut text_open, &mut text, final_text) { yield event; }
+                            for event in text.snapshot(text_index(&value), final_text) { yield event; }
                         }
-                        if text_open { text_open = false; yield ModelEvent::TextEnd; }
+                        if let Some(end) = text.end() { yield end; }
                     }
                     "response.reasoning_summary_text.delta" | "response.reasoning_text.delta" => {
                         if !thinking_open { thinking_open = true; yield ModelEvent::ThinkingStart; }
@@ -170,10 +172,8 @@ impl Provider for OpenAiResponsesProvider {
                             }
                             Some("message") => {
                                 saw_completed_item = true;
-                                if let Some(final_text) = response_item_text(item) {
-                                    for event in reconcile_response_text(&mut text_open, &mut text, &final_text) { yield event; }
-                                }
-                                if text_open { text_open = false; yield ModelEvent::TextEnd; }
+                                for event in text.item_snapshot(&value, item) { yield event; }
+                                if let Some(end) = text.end() { yield end; }
                             }
                             Some("function_call") => {
                                 saw_completed_item = true;
@@ -219,7 +219,7 @@ impl Provider for OpenAiResponsesProvider {
                     "response.completed" => {
                         if let Some(usage) = value.pointer("/response/usage") { yield ModelEvent::Usage(responses_usage(usage)); }
                         if thinking_open { thinking_open = false; yield ModelEvent::ThinkingEnd; }
-                        if text_open { text_open = false; yield ModelEvent::TextEnd; }
+                        for event in text.finish(&tools) { yield event; }
                         for (index, tool) in tools.iter_mut().filter(|(_, tool)| tool.started && !tool.ended) {
                             tool.ended = true;
                             yield ModelEvent::ToolCallEnd { index: *index };
@@ -240,7 +240,7 @@ impl Provider for OpenAiResponsesProvider {
                     }
                     "response.incomplete" => {
                         if thinking_open { thinking_open = false; yield ModelEvent::ThinkingEnd; }
-                        if text_open { text_open = false; yield ModelEvent::TextEnd; }
+                        for event in text.finish(&tools) { yield event; }
                         for (index, tool) in tools.iter_mut().filter(|(_, tool)| tool.started && !tool.ended) {
                             tool.ended = true;
                             yield ModelEvent::ToolCallEnd { index: *index };
@@ -253,7 +253,7 @@ impl Provider for OpenAiResponsesProvider {
             }
             if !terminal && saw_completed_item {
                 if thinking_open { yield ModelEvent::ThinkingEnd; }
-                if text_open { yield ModelEvent::TextEnd; }
+                for event in text.finish(&tools) { yield event; }
                 if tools.values().any(|tool| !tool.ended) {
                     Err(Error::Provider("OpenAI Responses stream ended with an incomplete tool call".into()))?;
                 }
@@ -273,41 +273,12 @@ impl Provider for OpenAiResponsesProvider {
     }
 }
 
-fn response_item_text(item: &Value) -> Option<String> {
-    let text = item
-        .get("content")?
-        .as_array()?
-        .iter()
-        .filter(|part| part.get("type").and_then(Value::as_str) == Some("output_text"))
-        .filter_map(|part| part.get("text").and_then(Value::as_str))
-        .collect::<String>();
-    Some(text)
-}
-
-fn reconcile_response_text(
-    open: &mut bool,
-    streamed: &mut String,
-    final_text: &str,
-) -> Vec<ModelEvent> {
-    let mut events = Vec::new();
-    if final_text.starts_with(streamed.as_str()) && final_text.len() > streamed.len() {
-        if !*open {
-            *open = true;
-            events.push(ModelEvent::TextStart);
-        }
-        let suffix = &final_text[streamed.len()..];
-        streamed.push_str(suffix);
-        events.push(ModelEvent::TextDelta(suffix.into()));
-    }
-    events
-}
-
 fn update_response_tool(
     index: usize,
     item: &Value,
     arguments: ResponseToolArguments<'_>,
     done: bool,
-    tools: &mut std::collections::BTreeMap<usize, ResponseToolState>,
+    tools: &mut BTreeMap<usize, ResponseToolState>,
 ) -> Result<Vec<ModelEvent>> {
     let tool = tools.entry(index).or_default();
     if let Some(call_id) = item.get("call_id").and_then(Value::as_str) {
@@ -538,6 +509,9 @@ pub(crate) fn responses_usage(value: &Value) -> Usage {
             .and_then(Value::as_u64),
     }
 }
+
+#[cfg(test)]
+mod stream_tests;
 
 #[cfg(test)]
 mod tests {
