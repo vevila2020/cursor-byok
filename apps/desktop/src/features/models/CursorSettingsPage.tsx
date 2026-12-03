@@ -358,7 +358,7 @@ export function CursorSettingsPage() {
       </TooltipTrigger>
       <TooltipTrigger label={t("添加模型")}><button className={controls.iconButton} aria-label={t("添加模型")} disabled={cursorBusy} onClick={openNew}><Icon icon={addIcon} size="1.1em" /></button></TooltipTrigger>
     </PageActions>
-    <PageContent title="Grok Build" sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
+    <PageContent fixed="title" title="Grok Build" sections={[{ key: "cursor-settings", estimatedHeight: estimatedModelHeight, content }]} />
     <ConfirmDialog
       open={confirmDisableTakeover}
       title={t("关闭 Grok Build 接管？")}

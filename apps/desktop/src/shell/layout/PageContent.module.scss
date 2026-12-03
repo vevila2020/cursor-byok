@@ -7,6 +7,10 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+
+  &[data-fixed="title"] {
+    --scroll-shadow-top-start: calc(var(--app-content-top) - 6px);
+  }
 }
 
 .title {
