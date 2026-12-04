@@ -1,4 +1,4 @@
 interface:
   display_name: "Desktop Release"
   short_description: "Prepare, authorize, publish, and verify desktop releases"
-  default_prompt: "Use $release to prepare and verify a Cursor BYOK desktop release."
+  default_prompt: "Use $release for desktop releases. Do not search for or install local gh. Trigger publication with a verified new v* tag and monitor the matching Actions run through release verification."

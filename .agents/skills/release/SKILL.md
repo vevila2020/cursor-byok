@@ -5,56 +5,59 @@ description: Prepare, authorize, publish, troubleshoot, and verify Cursor BYOK d
 
 # Desktop release
 
-Release through `.github/workflows/release.yml`. Preserve both updater formats: Tauri uses `latest.json`; legacy `v0.0.49` clients use `update.json`.
+Use `.github/workflows/release.yml` as the release implementation and this file as the project release prompt. Preserve the Tauri updater manifest `latest.json` and legacy updater manifests and archives.
+
+## Tooling and trigger
+
+- Do not search for, install, or wait on a local GitHub CLI (`gh`). Local publication needs Git and the verified GitHub SSH identity. This public repository can be monitored through GitHub's unauthenticated REST API or its Actions page.
+- The release workflow runs on GitHub-hosted runners. Those runners provide `gh`, and the workflow authenticates it with `GITHUB_TOKEN`. This is separate from whether `gh` is installed on the developer's computer.
+- The sole desktop release trigger is pushing a new matching `v*` tag after its commit is on `origin/main`. A normal `main` push does not publish a release. Do not add a manual dispatch or rely on pushing an unchanged tag to retrigger a run.
+- After pushing the tag, verify the remote tag and `main` point to the intended commit. Find the Actions run by both tag name (`head_branch`) and commit SHA (`head_sha`). Follow its jobs through `Publish GitHub Release` before reporting completion. Allow for platform builds to take tens of minutes. Poll every 30–60 seconds instead of repeatedly probing for local tools.
+- For local monitoring, derive `<owner>/<repo>` from `git remote get-url origin` and use public `GET` endpoints such as `/repos/<owner>/<repo>/actions/workflows/release.yml/runs`, `/repos/<owner>/<repo>/actions/runs/<run_id>/jobs`, `/repos/<owner>/<repo>/releases/tags/v<version>`, and `/repos/<owner>/<repo>/releases/latest`. Do not expose credentials in command output. Do not make successful publication depend on local `gh` or an API token for this public repository.
+- If no matching Actions run appears within two minutes, check the remote tag, `origin/main` ancestry, the `v*` tag filter, the workflow on the default branch, and the release-author check. Do not force-push or move a tag. Diagnose the missing trigger before considering another authorized publication attempt.
 
 ## Publication authority
 
-- Only the owner of the GitHub repository selected as the release target may authorize a live release. Determine the owner from that repository's remote URL at release time. Never hard-code a GitHub username.
-- Before any live mutation, require an explicit release instruction from the repository owner in the current task. Verify the authenticated GitHub account using the credential that will perform the mutation. Use `gh api user --jq .login` when publishing through GitHub CLI, or verify the account greeting from `ssh -T git@github.com` when pushing through SSH. The verified account must match the release target repository owner and the workflow's release-author check. A missing GitHub CLI login does not invalidate a separately verified SSH identity. Stop if the publishing credential identifies a different account or cannot be verified.
-- Treat all of these as publication actions: pushing a `v*` tag, rerunning the release workflow, and publishing or editing a GitHub Release. Pushing a release commit to `main` only prepares the release and must never trigger publication by itself.
-- Without that authorization, restrict work to inspection, local edits, validation, and a release-ready commit or branch. Do not infer publication permission from requests such as “prepare”, “check”, or “ready to release”.
+- Determine the repository owner and name from the `origin` remote at release time. Never hard-code an account when verifying the publisher.
+- Before a live publication, require an explicit release instruction from the repository owner in the current task. Verify the SSH identity with `ssh -T git@github.com`; it must match the repository owner and `.github/workflows/release.yml`'s release-author check. Do not install GitHub CLI as an identity check.
+- Treat pushing a `v*` tag, rerunning a release workflow, and publishing or editing a GitHub Release as publication actions. A push to `main` only prepares a release.
+- Without explicit publication authorization, limit work to inspection, edits, validation, or a release-ready commit. Do not infer authorization from “prepare”, “check”, or “ready to release”.
 - Never print, commit, or upload `.tauri/cursor-byok.key` anywhere except the repository's `TAURI_SIGNING_PRIVATE_KEY` Actions Secret when the author explicitly requests that secret configuration.
-- Never delete, replace, or move an existing tag or published Release without separate explicit authorization.
+- Never delete, replace, or move an existing tag or published Release without separate explicit authorization. After a failed release, diagnose the failed job and report the run URL. Do not rerun or push another release tag without authorization.
 
-## Version and GitHub Release policy
+## Version and release policy
 
-- Do not use GitHub prereleases. Keep `prerelease: false` for every release and publish the completed release as Latest.
-- Use `vMAJOR.MINOR.PATCH` for a stable tag, for example `v0.1.0`.
-- Use standard SemVer `vMAJOR.MINOR.PATCH-beta.N` for a test tag, for example `v0.1.0-beta.1`. A beta is still a normal GitHub Release, not a GitHub prerelease. Make its title or body visibly say Beta.
-- This normal-Release rule is required because both installed update clients resolve assets through GitHub's `/releases/latest/download/` path, which excludes GitHub prereleases.
-- Windows beta builds must use the NSIS bundle. WiX/MSI rejects nonnumeric prerelease identifiers such as `beta.1`; do not weaken the SemVer tag to accommodate MSI.
-- Release only from a `v*` tag whose commit is contained in `origin/main`. The tag must equal `v<version>` from the desktop manifests.
-- Keep ordinary `main` pushes and manual workflow dispatch disabled as release triggers. The author pushes the matching tag only after the release commit is present on `origin/main`.
-- Never republish an already published version. Select a new version instead.
+- Keep desktop versions identical in `apps/desktop/package.json`, `apps/desktop/package-lock.json`, `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json`, and the root `Cargo.lock`. Do not change the independent `cursor-server` version just to release the desktop app.
+- Use `vMAJOR.MINOR.PATCH` for stable releases. A test tag uses `vMAJOR.MINOR.PATCH-beta.N`. Keep GitHub Releases as normal releases with `prerelease: false`, including beta builds, because installed clients use `/releases/latest/download/`.
+- Windows beta builds use the NSIS bundle. WiX/MSI rejects nonnumeric prerelease identifiers such as `beta.1`.
+- Publish the completed stable release as Latest. Never republish a version that already has a published Release. Select a new version instead.
 
-## Release sources
-
-Keep the desktop version identical in the manifests and their locks:
+## Release inputs
 
 ```text
 cursor-byok/
-├── Cargo.lock
+├── Cargo.lock                                      # desktop dependency lockfile
+├── protocols/cursor/
+│   ├── agent_v1.proto                              # required generated-code build input
+│   └── aiserver_v1.proto                           # required generated-code build input
 ├── apps/desktop/
-│   ├── package.json
-│   ├── package-lock.json
+│   ├── package.json                                # desktop version and scripts
+│   ├── package-lock.json                           # frontend lockfile and desktop version
 │   └── src-tauri/
-│       ├── Cargo.toml
-│       └── tauri.conf.json
-├── scripts/cursor-proto/proto/
-│   ├── agent_v1.proto
-│   └── aiserver_v1.proto
-└── .github/workflows/release.yml
+│       ├── Cargo.toml                              # Tauri crate version
+│       └── tauri.conf.json                         # app version and updater public key
+└── .github/workflows/release.yml                   # tag trigger, build, sign, and publish
 ```
 
-The two listed Proto files are required build inputs and must be committed. Keep the other locally extracted Proto files ignored unless the build starts depending on them.
+The listed Proto files are tracked build inputs. Keep locally extracted Proto files ignored unless the build starts depending on them.
 
 ## Prepare and validate
 
-1. Inspect `git status`, fetch `origin/main`, and preserve unrelated user changes. Confirm the release commit is based on the current remote head.
-2. Choose stable or beta numbering explicitly. Update the desktop version in both manifests and lockfiles; do not change the independent `cursor-server` version merely to release the desktop app.
-3. Confirm the updater public key in `tauri.conf.json` matches `.tauri/cursor-byok.key.pub` without exposing the private key.
-4. Confirm `TAURI_SIGNING_PRIVATE_KEY` exists in GitHub Actions. `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` must be absent when the local key has no password.
-5. Confirm neither the intended tag nor Release already exists.
+1. Inspect `git status`, fetch `origin/main`, and preserve unrelated changes. Confirm the release commit is based on the current remote head.
+2. Choose stable or beta numbering. Update the desktop version in all listed manifests and locks. Do not change the independent `cursor-server` version.
+3. Verify the updater public key embedded in `apps/desktop/src-tauri/tauri.conf.json` matches the verification key in `server/src/plugin/update.rs`. There is no required local `.tauri/cursor-byok.key.pub` file. Never read or print the private signing key.
+4. The workflow checks that `TAURI_SIGNING_PRIVATE_KEY` exists in GitHub Actions. `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is only needed when that configured key has a password.
+5. Confirm the intended remote tag and Release do not already exist.
 6. From `apps/desktop`, run:
 
    ```bash
@@ -62,16 +65,17 @@ The two listed Proto files are required build inputs and must be committed. Keep
    npm run tauri:build -- --debug --no-bundle
    ```
 
-7. Validate the workflow YAML and inspect the staged diff. Ensure `.tauri/`, unrelated local files, and unrelated user changes are not staged.
-8. Use the `tauri-action@v1` input `uploadUpdaterJson: true`; `includeUpdaterJson` is not a valid v1 input.
+7. Validate `.github/workflows/release.yml`, inspect the staged diff, and ensure `.tauri/`, unrelated local files, and unrelated user changes are not staged.
+8. Keep `tauri-apps/tauri-action@v1` configured with `uploadUpdaterJson: true`. `includeUpdaterJson` is not a valid v1 input.
 
 ## Publish and verify
 
-After the author explicitly authorizes publication:
+After explicit publication authorization:
 
-1. Commit only the reviewed release set and push it to `main`. Confirm the release commit is present in `origin/main`; this push must not start the release workflow.
-2. Create the matching tag on that commit, for example `v0.1.0-beta.1`, and push only that tag. This tag push is the publication trigger.
-3. Follow the triggered `Release desktop app` run through completion. Report the run URL and stop on failure; diagnose locally before asking the author to authorize another live attempt.
-4. Verify `v<version>` exists, is published rather than draft, has `prerelease: false`, and is the repository's Latest release.
-5. Verify the Release contains signed Tauri updater artifacts plus `latest.json`, and the legacy platform archives plus `update.json`.
-6. For a beta, report clearly that it is a test version even though GitHub represents it as a normal Latest Release.
+1. Commit only the reviewed release changes and push the commit to `main`.
+2. Fetch `origin/main`; verify the release commit is present there. Verify the intended tag is absent both locally and remotely.
+3. Create `v<version>` on the release commit and push only that tag, for example `git push origin refs/tags/v1.2.0`. This tag push starts the desktop release workflow.
+4. Follow the Actions run matching the pushed tag and commit SHA until all platform jobs and `Publish GitHub Release` complete. Report its URL. If it fails, diagnose the failure and stop before retrying publication.
+5. Verify `v<version>` exists, the Release is published rather than draft, `prerelease` is false, and it is the repository's Latest release.
+6. Verify the Release contains signed Tauri updater artifacts and `latest.json`, plus the legacy platform archives and `update.json`. Check `portable-latest.json` when the Windows portable update is part of that release.
+7. For a beta version, report clearly that it is a test version even though GitHub represents it as a normal Latest Release.
