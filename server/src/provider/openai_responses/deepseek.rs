@@ -4,8 +4,11 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 const TOOL_CALL: &str = "<tool_call>";
-const DSML: &str = "｜｜DSML｜｜";
-const TAG_PREFIXES: [&str; 3] = [TOOL_CALL, "<｜｜DSML｜｜", "</｜｜DSML｜｜"];
+const CALL: &str = "<call>";
+const END_CALL: &str = "</call>";
+const DSML_OPEN: &str = "<｜｜DSML｜｜";
+const DSML_CLOSE: &str = "</｜｜DSML｜｜";
+const TAG_PREFIXES: [&str; 4] = [TOOL_CALL, CALL, DSML_OPEN, DSML_CLOSE];
 
 #[derive(Default)]
 pub(super) struct ToolEcho {
@@ -18,6 +21,17 @@ pub(super) struct ToolEcho {
 pub(super) enum ToolEchoPart {
     Text(String),
     ToolCall { name: String, arguments: String },
+}
+
+struct JsonCall {
+    name: String,
+    arguments: Value,
+}
+
+enum ToolMarkup {
+    DsmlCalls(Vec<JsonCall>),
+    Echo(JsonCall),
+    Literal,
 }
 
 impl ToolEcho {
@@ -56,33 +70,30 @@ impl ToolEcho {
         while let Some((offset, marker)) = next_marker(rest) {
             let tail = &rest[offset..];
             push_text(&mut output, &rest[..offset]);
-            if marker == TOOL_CALL {
-                if let Some((name, arguments, after_json)) =
-                    parse_json_tool_call(&tail[TOOL_CALL.len()..])
-                {
-                    let matches_native = matches_native_tool(&name, &arguments, tools);
-                    if let Some(after) = after_dsml_tool_call(after_json) {
-                        if matches_native {
-                            rest = after;
-                            continue;
-                        }
-                        if self.allowed_tools.contains(&name) {
-                            output.push(ToolEchoPart::ToolCall {
-                                name,
-                                arguments: arguments.to_string(),
-                            });
-                            rest = after;
-                            continue;
+            if let Some((markup, after)) = parse_tool_markup(tail) {
+                let literal = &tail[..tail.len() - after.len()];
+                match markup {
+                    ToolMarkup::DsmlCalls(mut calls) => {
+                        calls.retain(|call| !matches_native_tool(call, tools));
+                        if calls
+                            .iter()
+                            .all(|call| self.allowed_tools.contains(&call.name))
+                        {
+                            output.extend(calls.into_iter().map(|call| ToolEchoPart::ToolCall {
+                                name: call.name,
+                                arguments: call.arguments.to_string(),
+                            }));
+                        } else {
+                            push_text(&mut output, literal);
                         }
                     }
-                    if matches_native {
-                        if let Some(after) = after_tool_call(after_json) {
-                            rest = after;
-                            continue;
-                        }
-                    }
+                    ToolMarkup::Echo(call) if matches_native_tool(&call, tools) => {}
+                    _ => push_text(&mut output, literal),
                 }
-            } else if !tools.is_empty() {
+                rest = after;
+                continue;
+            }
+            if matches!(marker, DSML_OPEN | DSML_CLOSE) && !tools.is_empty() {
                 if let Some(after) = after_dsml(tail, marker) {
                     rest = after;
                     continue;
@@ -125,7 +136,60 @@ fn next_marker(input: &str) -> Option<(usize, &'static str)> {
     })
 }
 
-fn parse_json_tool_call(input: &str) -> Option<(String, Value, &str)> {
+fn parse_tool_markup(input: &str) -> Option<(ToolMarkup, &str)> {
+    let input = dsml_tag(input, DSML_OPEN, "calls")
+        .unwrap_or(input)
+        .trim_start();
+    let json = input
+        .strip_prefix(CALL)
+        .unwrap_or(input)
+        .trim_start()
+        .strip_prefix(TOOL_CALL)?;
+    if let Some((call, after_json)) = parse_json_tool_call(json) {
+        if let Some(after) = after_dsml_tool_call(after_json) {
+            return Some((ToolMarkup::DsmlCalls(vec![call]), after));
+        }
+        if let Some(after) = after_tool_call(after_json) {
+            return Some((ToolMarkup::Echo(call), after));
+        }
+        let after = after_json.trim_start().strip_prefix(END_CALL)?;
+        return Some(parse_call_batch(Some(call), after));
+    }
+    let (invalid, after) = json.split_once(END_CALL)?;
+    // A literal mention of <tool_call> can precede a separate, valid batch.
+    (!invalid.contains(TOOL_CALL)).then(|| parse_call_batch(None, after))
+}
+
+// The first <call> can be absent. Each entry ends with </call>, and only a
+// final DSML calls tag confirms the batch. An invalid batch stays literal.
+fn parse_call_batch(first: Option<JsonCall>, mut rest: &str) -> (ToolMarkup, &str) {
+    let mut calls = vec![first];
+    while let Some(entry) = rest.trim_start().strip_prefix(CALL) {
+        let (call, suffix) = match entry
+            .trim_start()
+            .strip_prefix(TOOL_CALL)
+            .and_then(parse_json_tool_call)
+        {
+            Some((call, suffix)) => (Some(call), suffix),
+            None => (None, entry),
+        };
+        let Some((extra, after)) = suffix.split_once(END_CALL) else {
+            return (ToolMarkup::Literal, "");
+        };
+        calls.push(call.filter(|_| extra.trim().is_empty()));
+        rest = after;
+    }
+    let Some(after) = dsml_tag(rest, DSML_CLOSE, "calls") else {
+        return (ToolMarkup::Literal, rest);
+    };
+    let calls = calls.into_iter().collect::<Option<Vec<_>>>();
+    (
+        calls.map_or(ToolMarkup::Literal, ToolMarkup::DsmlCalls),
+        after,
+    )
+}
+
+fn parse_json_tool_call(input: &str) -> Option<(JsonCall, &str)> {
     let mut decoder = serde_json::Deserializer::from_str(input).into_iter::<Value>();
     let object = decoder.next()?.ok()?;
     let name = object.get("name")?.as_str()?.to_owned();
@@ -136,17 +200,17 @@ fn parse_json_tool_call(input: &str) -> Option<(String, Value, &str)> {
         _ => return None,
     };
     arguments.as_object()?;
-    Some((name, arguments, &input[decoder.byte_offset()..]))
+    Some((
+        JsonCall { name, arguments },
+        &input[decoder.byte_offset()..],
+    ))
 }
 
-fn matches_native_tool(
-    name: &str,
-    arguments: &Value,
-    tools: &BTreeMap<usize, ResponseToolState>,
-) -> bool {
+fn matches_native_tool(call: &JsonCall, tools: &BTreeMap<usize, ResponseToolState>) -> bool {
     tools.values().any(|tool| {
-        tool.name.as_deref() == Some(name)
-            && serde_json::from_str::<Value>(&tool.arguments).is_ok_and(|args| &args == arguments)
+        tool.name.as_deref() == Some(call.name.as_str())
+            && serde_json::from_str::<Value>(&tool.arguments)
+                .is_ok_and(|args| args == call.arguments)
     })
 }
 
@@ -156,15 +220,13 @@ fn after_tool_call(input: &str) -> Option<&str> {
 
 fn after_dsml_tool_call(input: &str) -> Option<&str> {
     let input = after_tool_call(input).unwrap_or(input);
-    let input = consume_dsml_closing(input, "parameter")?;
-    let input = consume_dsml_closing(input, "invoke")?;
-    consume_dsml_closing(input, "calls")
+    let input = dsml_tag(input, DSML_CLOSE, "parameter")?;
+    let input = dsml_tag(input, DSML_CLOSE, "invoke")?;
+    dsml_tag(input, DSML_CLOSE, "calls")
 }
 
-fn consume_dsml_closing<'a>(input: &'a str, name: &str) -> Option<&'a str> {
-    let input = input.trim_start();
-    let tail = input.strip_prefix(&format!("</{DSML}"))?;
-    let (header, rest) = tail.split_once('>')?;
+fn dsml_tag<'a>(input: &'a str, prefix: &str, name: &str) -> Option<&'a str> {
+    let (header, rest) = input.trim_start().strip_prefix(prefix)?.split_once('>')?;
     (header.trim() == name).then_some(rest)
 }
 
@@ -177,9 +239,8 @@ fn after_dsml<'a>(input: &'a str, marker: &str) -> Option<&'a str> {
     if marker.starts_with("</") {
         return (header.trim() == name).then_some(rest);
     }
-    let closing_prefix = format!("</{DSML}");
-    rest.match_indices(&closing_prefix).find_map(|(offset, _)| {
-        let (tag, after) = rest[offset + closing_prefix.len()..].split_once('>')?;
+    rest.match_indices(DSML_CLOSE).find_map(|(offset, _)| {
+        let (tag, after) = rest[offset + DSML_CLOSE.len()..].split_once('>')?;
         (tag.trim() == name).then_some(after)
     })
 }

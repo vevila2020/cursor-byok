@@ -120,7 +120,7 @@ impl ResponseText {
                         if let Some(end) = self.end() {
                             events.push(end);
                         }
-                        let call_id = format!("deepseek-text-{next_tool_index}");
+                        let call_id = format!("deepseek-text-{}", uuid::Uuid::new_v4());
                         let item = serde_json::json!({"call_id":call_id, "name":name});
                         events.extend(update_response_tool(
                             next_tool_index,

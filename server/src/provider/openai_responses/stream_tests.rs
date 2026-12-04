@@ -240,3 +240,156 @@ async fn deepseek_executes_tool_calls_returned_as_text_instead_of_function_event
         Some(&ModelEvent::Done(FinishReason::ToolUse))
     );
 }
+
+fn batched_calls(calls: &[String]) -> String {
+    format!(
+        "{}\n</｜｜DSML｜｜ calls>",
+        calls
+            .iter()
+            .map(|call| format!("<tool_call>{call}</call>"))
+            .collect::<Vec<_>>()
+            .join("\n<call>\n")
+    )
+}
+
+#[tokio::test]
+async fn deepseek_recovers_all_sixteen_batched_reads_in_the_next_round() {
+    let model = "deepseek-v4.1-flash";
+    let previous = replay(model, &[
+        json!({"type":"response.output_text.done","text":r#"<tool_call>{"name":"Read","arguments":{"path":"go.mod"}}</｜｜DSML｜｜ parameter></｜｜DSML｜｜ invoke></｜｜DSML｜｜ calls>"#}),
+        json!({"type":"response.completed"}),
+    ]).await;
+    let mut ids = std::collections::BTreeSet::new();
+    for event in previous {
+        if let ModelEvent::ToolCallStart { call_id, .. } = event {
+            ids.insert(call_id);
+        }
+    }
+    assert_eq!(ids.len(), 1);
+
+    let arguments: Vec<_> = (0..16)
+        .map(|i| json!({"path":format!(r"E:\project\internal\file{i}.go")}))
+        .collect();
+    let calls: Vec<_> = arguments
+        .iter()
+        .map(|args| json!({"name":"Read","arguments":args}).to_string())
+        .collect();
+    let batch = batched_calls(&calls);
+    let mut frames: Vec<_> = batch
+        .chars()
+        .map(|ch| json!({"type":"response.output_text.delta","delta":ch.to_string()}))
+        .collect();
+    frames.extend([
+        json!({"type":"response.output_text.done","text":batch}),
+        json!({"type":"response.output_item.done","output_index":0,"item":{
+            "type":"message","content":[{"type":"output_text","text":batch}]
+        }}),
+        json!({"type":"response.completed"}),
+    ]);
+    let events = replay(model, &frames).await;
+
+    assert_eq!(visible_text(&events), "");
+    let mut stream = events.iter().skip(1);
+    for (index, args) in arguments.iter().enumerate() {
+        let Some(ModelEvent::ToolCallStart {
+            index: actual,
+            call_id,
+            name,
+        }) = stream.next()
+        else {
+            panic!("missing tool call {index}");
+        };
+        assert_eq!(*actual, index);
+        assert_eq!(name, "Read");
+        assert!(ids.insert(call_id.clone()), "reused tool call ID {call_id}");
+        assert_eq!(
+            stream.next(),
+            Some(&ModelEvent::ToolCallArgumentsDelta {
+                index,
+                delta: args.to_string()
+            })
+        );
+        assert_eq!(stream.next(), Some(&ModelEvent::ToolCallEnd { index }));
+    }
+    assert_eq!(
+        stream.next(),
+        Some(&ModelEvent::Done(FinishReason::ToolUse))
+    );
+    assert!(stream.next().is_none());
+}
+
+#[tokio::test]
+async fn deepseek_batched_reads_keep_native_calls_and_surrounding_text() {
+    let params = json!({"path":"router.go"});
+    let batch = batched_calls(&[
+        json!({"name":"Read","arguments":params}).to_string(),
+        json!({"name":"Read","arguments":{"path":"service.go"}}).to_string(),
+    ]);
+    let frames = [
+        json!({"type":"response.output_text.delta","delta":format!("保留 <tool_call> 这个例子。\n<｜｜DSML｜｜ calls>\n<call>\n{batch}\n读完再汇总。")}),
+        json!({"type":"response.output_item.done","output_index":2,"item":{
+            "type":"function_call","call_id":"native","name":"Read","arguments":params.to_string()
+        }}),
+    ];
+    let events = replay("deepseek-v4.1-flash", &frames).await;
+    assert_eq!(
+        visible_text(&events),
+        "保留 <tool_call> 这个例子。\n\n读完再汇总。"
+    );
+    let starts: Vec<_> = events
+        .iter()
+        .filter_map(|event| match event {
+            ModelEvent::ToolCallStart { index, call_id, .. } => Some((*index, call_id.as_str())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(starts.len(), 2);
+    assert_eq!(starts[0], (2, "native"));
+    assert_eq!(starts[1].0, 3);
+    assert!(events.contains(&ModelEvent::ToolCallArgumentsDelta {
+        index: 3,
+        delta: json!({"path":"service.go"}).to_string()
+    }));
+    assert_eq!(
+        events.last(),
+        Some(&ModelEvent::Done(FinishReason::ToolUse))
+    );
+}
+
+#[tokio::test]
+async fn deepseek_preserves_unconfirmed_or_invalid_batches_as_text() {
+    let read = json!({"name":"Read","arguments":{"path":"file.go"}}).to_string();
+    let complete = batched_calls(&[read.clone(), read.clone()]);
+    let truncated = complete
+        .strip_suffix("</｜｜DSML｜｜ calls>")
+        .unwrap()
+        .to_owned();
+    let unknown = json!({"name":"Unknown","arguments":{}}).to_string();
+    for (model, text, ending) in [
+        ("deepseek-v4.1-flash", truncated, "response.incomplete"),
+        (
+            "deepseek-v4.1-flash",
+            batched_calls(&[read.clone(), unknown, read.clone()]),
+            "response.completed",
+        ),
+        (
+            "deepseek-v4.1-flash",
+            batched_calls(&[read.clone(), "{bad json}".into(), read]),
+            "response.completed",
+        ),
+        ("gpt-test", complete, "response.completed"),
+    ] {
+        let events = replay(
+            model,
+            &[
+                json!({"type":"response.output_text.done","text":text}),
+                json!({"type":ending}),
+            ],
+        )
+        .await;
+        assert_eq!(visible_text(&events), text);
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, ModelEvent::ToolCallStart { .. })));
+    }
+}
