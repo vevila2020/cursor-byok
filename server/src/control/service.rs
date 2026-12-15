@@ -361,7 +361,7 @@ impl ControlService {
         model_hash: &str,
         cancellation: CancellationToken,
     ) -> Result<ModelConnectivityResult> {
-        const TEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(45);
+        const TEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
         const TEST_PROMPT: &str = "Output the numbers 1 through 120 separated by a single space. No commas, no newlines, no explanation.";
 
         let mut model = ModelSpec::new(model_hash);
@@ -444,6 +444,10 @@ impl ControlService {
             Ok(result) => result?,
             Err(_) => {
                 cancellation.cancel();
+                let timeout_message = format!(
+                    "model connectivity test timed out after {} seconds",
+                    TEST_TIMEOUT.as_secs()
+                );
                 self.store
                     .finish_llm_call(
                         &call_id,
@@ -451,12 +455,10 @@ impl ControlService {
                         None,
                         started.elapsed().as_millis().min(i64::MAX as u128) as i64,
                         Some("timeout"),
-                        Some("model connectivity test timed out after 45 seconds"),
+                        Some(timeout_message.as_str()),
                     )
                     .await?;
-                return Err(Error::Provider(
-                    "model connectivity test timed out after 45 seconds".into(),
-                ));
+                return Err(Error::Provider(timeout_message));
             }
         }
         let elapsed = started.elapsed();
