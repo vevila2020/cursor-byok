@@ -1,11 +1,14 @@
 use std::{
-    process::{Command, ExitCode},
+    process::ExitCode,
     sync::{
         atomic::{AtomicBool, Ordering},
         Mutex,
     },
     time::Duration,
 };
+
+#[cfg(not(target_os = "windows"))]
+use std::process::Command;
 
 use axum::{
     extract::{Extension, Json},
@@ -40,19 +43,19 @@ struct DesktopRuntime {
 }
 
 #[tauri::command]
-fn open_terminal_with_command(command: String) -> tauri::Result<()> {
+fn open_terminal_with_command(command: String) -> std::result::Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         let _ = command;
-        Command::new("open").args(["-a", "Terminal"]).status()?;
+        Command::new("open")
+            .args(["-a", "Terminal"])
+            .status()
+            .map_err(|error| error.to_string())?;
         Ok(())
     }
     #[cfg(target_os = "windows")]
     {
-        Command::new("cmd")
-            .args(["/C", "start", "cmd", "/K", &command])
-            .spawn()?;
-        Ok(())
+        open_elevated_terminal(&command)
     }
     #[cfg(target_os = "linux")]
     {
@@ -72,14 +75,55 @@ fn open_terminal_with_command(command: String) -> tauri::Result<()> {
             match process.spawn() {
                 Ok(_) => return Ok(()),
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
-                Err(error) => return Err(error.into()),
+                Err(error) => return Err(error.to_string()),
             }
         }
-        Err(tauri::Error::from(std::io::Error::new(
-            std::io::ErrorKind::NotFound,
-            "no supported terminal emulator found",
-        )))
+        Err("no supported terminal emulator found".into())
     }
+}
+
+#[cfg(target_os = "windows")]
+fn open_elevated_terminal(command: &str) -> std::result::Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::{
+        Foundation::{GetLastError, ERROR_CANCELLED},
+        UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+    };
+
+    fn wide(text: &str) -> Vec<u16> {
+        std::ffi::OsStr::new(text)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect()
+    }
+
+    let shell = std::env::var("ComSpec").unwrap_or_else(|_| "cmd.exe".into());
+    let verb = wide("runas");
+    let file = wide(&shell);
+    let parameters = wide(&format!("/K {command}"));
+    let result = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            verb.as_ptr(),
+            file.as_ptr(),
+            parameters.as_ptr(),
+            std::ptr::null(),
+            SW_SHOWNORMAL,
+        )
+    } as isize;
+    if result > 32 {
+        return Ok(());
+    }
+    let code = unsafe { GetLastError() };
+    if code == ERROR_CANCELLED || result == 5 {
+        return Err("elevation_cancelled".into());
+    }
+    Err(std::io::Error::from_raw_os_error(if code != 0 {
+        code as i32
+    } else {
+        result as i32
+    })
+    .to_string())
 }
 
 #[derive(serde::Deserialize)]

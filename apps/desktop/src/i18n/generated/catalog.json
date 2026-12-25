@@ -163,7 +163,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 177,
+          "line": 178,
           "column": 27
         }
       ]
@@ -232,7 +232,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 437,
+          "line": 444,
           "column": 73
         }
       ]
@@ -271,7 +271,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 449,
+          "line": 456,
           "column": 89
         }
       ]
@@ -534,7 +534,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 448,
+          "line": 455,
           "column": 36
         }
       ]
@@ -546,7 +546,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 351,
+          "line": 358,
           "column": 232
         }
       ]
@@ -616,22 +616,22 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 43,
-          "column": 77
+          "line": 103,
+          "column": 7
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 359,
+          "line": 366,
           "column": 30
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 359,
+          "line": 366,
           "column": 93
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 74
         }
       ]
@@ -771,7 +771,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 411,
+          "line": 418,
           "column": 52
         }
       ]
@@ -906,7 +906,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 442,
+          "line": 449,
           "column": 89
         }
       ]
@@ -954,7 +954,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 348,
+          "line": 355,
           "column": 138
         }
       ]
@@ -1006,7 +1006,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 363,
           "column": 108
         }
       ]
@@ -1073,7 +1073,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 441,
+          "line": 448,
           "column": 189
         }
       ]
@@ -1102,17 +1102,17 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 365,
+          "line": 372,
           "column": 20
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 379,
+          "line": 386,
           "column": 20
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 411,
+          "line": 418,
           "column": 76
         },
         {
@@ -1224,7 +1224,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 455,
+          "line": 462,
           "column": 70
         }
       ]
@@ -1282,7 +1282,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 411,
+          "line": 418,
           "column": 99
         },
         {
@@ -1340,12 +1340,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 403,
+          "line": 410,
           "column": 35
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 406,
+          "line": 413,
           "column": 41
         }
       ]
@@ -1369,8 +1369,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 44,
-          "column": 101
+          "line": 106,
+          "column": 26
         },
         {
           "file": "features/settings/SettingsPage.tsx",
@@ -1398,7 +1398,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 440,
+          "line": 447,
           "column": 123
         }
       ]
@@ -1625,6 +1625,18 @@
         }
       ]
     },
+    "3e9a7e5e6f2e4a2c": {
+      "source": "已取消管理员授权，未打开终端",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "shared/api.ts",
+          "line": 557,
+          "column": 60
+        }
+      ]
+    },
     "3f35a6fd43b36a2c": {
       "source": "控制 Grok Build TAB 相关接口的连接方式。",
       "kind": "text",
@@ -1656,7 +1668,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 351,
+          "line": 358,
           "column": 218
         }
       ]
@@ -1668,7 +1680,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 394,
+          "line": 401,
           "column": 80
         },
         {
@@ -1784,7 +1796,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 52,
+          "line": 53,
           "column": 43
         }
       ]
@@ -1810,7 +1822,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 186,
+          "line": 187,
           "column": 27
         }
       ]
@@ -1956,7 +1968,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 441,
+          "line": 448,
           "column": 34
         }
       ]
@@ -1983,7 +1995,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 703
         }
       ]
@@ -2009,6 +2021,18 @@
           "file": "features/models/LegacyModelImport.tsx",
           "line": 59,
           "column": 21
+        }
+      ]
+    },
+    "4a8fb803b8b96845": {
+      "source": "信任本地 CA 会更改系统证书信任设置，系统可能要求管理员授权。未信任时仍可查看和编辑已有模型。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorGates.tsx",
+          "line": 42,
+          "column": 11
         }
       ]
     },
@@ -2169,7 +2193,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 223,
+          "line": 224,
           "column": 13
         }
       ]
@@ -2193,7 +2217,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 332,
+          "line": 339,
           "column": 112
         },
         {
@@ -2222,7 +2246,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 364,
+          "line": 371,
           "column": 14
         }
       ]
@@ -2246,8 +2270,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 24,
-          "column": 207
+          "line": 61,
+          "column": 12
         }
       ]
     },
@@ -2275,7 +2299,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 282,
+          "line": 283,
           "column": 47
         }
       ]
@@ -2321,7 +2345,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 441,
+          "line": 448,
           "column": 83
         }
       ]
@@ -2333,12 +2357,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 363,
           "column": 65
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 357,
+          "line": 364,
           "column": 175
         }
       ]
@@ -2439,7 +2463,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 94,
+          "line": 95,
           "column": 60
         }
       ]
@@ -2451,7 +2475,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 349,
+          "line": 356,
           "column": 126
         }
       ]
@@ -2697,7 +2721,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 545,
+          "line": 562,
           "column": 43
         }
       ]
@@ -2741,7 +2765,7 @@
         {
           "file": "features/calls/CallsPage.tsx",
           "line": 33,
-          "column": 36
+          "column": 43
         }
       ]
     },
@@ -2824,8 +2848,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 44,
-          "column": 113
+          "line": 106,
+          "column": 38
         }
       ]
     },
@@ -2964,7 +2988,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 347,
+          "line": 354,
           "column": 107
         }
       ]
@@ -2976,12 +3000,12 @@
       "refs": [
         {
           "file": "shared/store/appStore.ts",
-          "line": 254,
+          "line": 256,
           "column": 23
         },
         {
           "file": "shared/store/appStore.ts",
-          "line": 261,
+          "line": 263,
           "column": 25
         }
       ]
@@ -3041,7 +3065,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 540,
+          "line": 552,
           "column": 43
         }
       ]
@@ -3106,7 +3130,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 435,
+          "line": 442,
           "column": 67
         }
       ]
@@ -3137,7 +3161,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 438,
+          "line": 445,
           "column": 67
         }
       ]
@@ -3185,8 +3209,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 24,
-          "column": 123
+          "line": 56,
+          "column": 10
         }
       ]
     },
@@ -3236,7 +3260,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 478,
+          "line": 488,
           "column": 21
         }
       ]
@@ -3260,7 +3284,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 373,
+          "line": 380,
           "column": 11
         }
       ]
@@ -3275,7 +3299,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 221,
+          "line": 222,
           "column": 11
         }
       ]
@@ -3432,7 +3456,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 380,
+          "line": 387,
           "column": 21
         }
       ]
@@ -3557,7 +3581,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 456,
+          "line": 463,
           "column": 87
         }
       ]
@@ -3569,8 +3593,20 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 69
+          "line": 45,
+          "column": 11
+        }
+      ]
+    },
+    "9122c91f25f2d62b": {
+      "source": "打开管理员终端",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 401,
+          "column": 137
         }
       ]
     },
@@ -3636,6 +3672,18 @@
         }
       ]
     },
+    "92ea5a2bc43c9528": {
+      "source": "安装命令已自动复制。点击“打开管理员终端”后，系统会请求管理员授权，授权后命令将在管理员终端中自动执行。本应用本身不需要密码。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 402,
+          "column": 116
+        }
+      ]
+    },
     "9305c0e13642cab4": {
       "source": "未接管",
       "kind": "text",
@@ -3643,7 +3691,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 332,
+          "line": 339,
           "column": 123
         },
         {
@@ -3660,7 +3708,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 399,
+          "line": 406,
           "column": 44
         }
       ]
@@ -3696,7 +3744,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 411,
+          "line": 418,
           "column": 250
         }
       ]
@@ -3720,8 +3768,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 41,
-          "column": 12
+          "line": 100,
+          "column": 11
         }
       ]
     },
@@ -3780,8 +3828,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 24,
-          "column": 190
+          "line": 60,
+          "column": 12
         }
       ]
     },
@@ -3816,8 +3864,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 40,
-          "column": 14
+          "line": 99,
+          "column": 13
         }
       ]
     },
@@ -4039,7 +4087,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 232,
+          "line": 233,
           "column": 22
         }
       ]
@@ -4092,12 +4140,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 432
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 397,
+          "line": 404,
           "column": 193
         },
         {
@@ -4163,8 +4211,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 24,
-          "column": 155
+          "line": 58,
+          "column": 11
         }
       ]
     },
@@ -4177,6 +4225,18 @@
           "file": "features/calls/CallDetails.tsx",
           "line": 59,
           "column": 44
+        }
+      ]
+    },
+    "a3fd4cd6e77ea735": {
+      "source": "未检测到 Grok Build，请先安装 Grok Build 后再启动",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "shared/store/appStore.ts",
+          "line": 213,
+          "column": 11
         }
       ]
     },
@@ -4201,7 +4261,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 160,
+          "line": 161,
           "column": 15
         }
       ]
@@ -4258,7 +4318,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 715
         }
       ]
@@ -4552,7 +4612,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 397,
+          "line": 404,
           "column": 49
         }
       ]
@@ -4566,6 +4626,18 @@
           "file": "features/calls/CallDetails.tsx",
           "line": 21,
           "column": 6
+        }
+      ]
+    },
+    "b442d573962661f7": {
+      "source": "安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行。终端可能要求输入电脑登录密码以授予管理员权限，本应用本身不需要密码。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 402,
+          "column": 187
         }
       ]
     },
@@ -4641,7 +4713,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 387,
+          "line": 394,
           "column": 11
         }
       ]
@@ -4715,8 +4787,8 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 394,
-          "column": 103
+          "line": 401,
+          "column": 152
         }
       ]
     },
@@ -4805,7 +4877,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 224,
+          "line": 225,
           "column": 13
         }
       ]
@@ -4856,12 +4928,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 402,
+          "line": 409,
           "column": 45
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 405,
+          "line": 412,
           "column": 42
         }
       ]
@@ -4983,7 +5055,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 52,
+          "line": 53,
           "column": 67
         }
       ]
@@ -5007,7 +5079,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 378,
+          "line": 385,
           "column": 14
         }
       ]
@@ -5031,7 +5103,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 62
         }
       ]
@@ -5282,7 +5354,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 402,
+          "line": 409,
           "column": 27
         }
       ]
@@ -5294,7 +5366,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 389,
+          "line": 396,
           "column": 675
         },
         {
@@ -5395,7 +5467,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 399,
+          "line": 406,
           "column": 27
         }
       ]
@@ -5435,18 +5507,6 @@
           "file": "features/settings/CommitSettingsCard.tsx",
           "line": 149,
           "column": 15
-        }
-      ]
-    },
-    "da521d1c1cbd36af": {
-      "source": "需要授权安装证书",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 395,
-          "column": 47
         }
       ]
     },
@@ -5688,7 +5748,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 244,
+          "line": 245,
           "column": 26
         }
       ]
@@ -5712,7 +5772,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 94,
+          "line": 95,
           "column": 38
         }
       ]
@@ -5880,12 +5940,12 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 356,
+          "line": 363,
           "column": 86
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 357,
+          "line": 364,
           "column": 196
         }
       ]
@@ -5931,8 +5991,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 37
+          "line": 37,
+          "column": 11
         }
       ]
     },
@@ -5996,18 +6056,6 @@
         }
       ]
     },
-    "eb77492c9f76a7e1": {
-      "source": "安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行，并按提示输入密码。",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorSettingsPage.tsx",
-          "line": 395,
-          "column": 77
-        }
-      ]
-    },
     "eba54690937bc532": {
       "source": "账号管理",
       "kind": "text",
@@ -6046,7 +6094,7 @@
         },
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 346,
+          "line": 353,
           "column": 73
         }
       ]
@@ -6058,7 +6106,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 394,
+          "line": 401,
           "column": 53
         }
       ]
@@ -6387,8 +6435,8 @@
       "refs": [
         {
           "file": "features/models/CursorGates.tsx",
-          "line": 21,
-          "column": 58
+          "line": 38,
+          "column": 11
         }
       ]
     },
@@ -6431,7 +6479,7 @@
       "refs": [
         {
           "file": "features/models/CursorSettingsPage.tsx",
-          "line": 366,
+          "line": 373,
           "column": 21
         }
       ]
@@ -6503,8 +6551,8 @@
       "refs": [
         {
           "file": "features/home/HomePage.tsx",
-          "line": 201,
-          "column": 25
+          "line": 237,
+          "column": 24
         }
       ]
     },
@@ -6517,6 +6565,18 @@
           "file": "features/settings/SettingsPage.tsx",
           "line": 309,
           "column": 38
+        }
+      ]
+    },
+    "ff39dbfe46dbd89c": {
+      "source": "将本地 CA 加入系统信任",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/CursorSettingsPage.tsx",
+          "line": 402,
+          "column": 47
         }
       ]
     },
@@ -6554,18 +6614,6 @@
           "file": "features/settings/TabSettingsCard.tsx",
           "line": 37,
           "column": 91
-        }
-      ]
-    },
-    "ff66b1c7e010bbc2": {
-      "source": "请在终端中粘贴授权命令并输入密码，完成后点击下方按钮",
-      "kind": "text",
-      "placeholders": [],
-      "refs": [
-        {
-          "file": "features/models/CursorGates.tsx",
-          "line": 22,
-          "column": 35
         }
       ]
     },

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { api, type CursorHarnessStatus, type CursorLaunchResult, type LlmCall, type Model, type ModelInput, type Overview, type PluginDescriptor, type PluginRuntimeStatus, type PluginUpdateInfo, type PortSettings, type TokenPricingSettings } from "../api";
+import { api, ApiError, type CursorHarnessStatus, type CursorLaunchResult, type LlmCall, type Model, type ModelInput, type Overview, type PluginDescriptor, type PluginRuntimeStatus, type PluginUpdateInfo, type PortSettings, type TokenPricingSettings } from "../api";
 import { applyTheme, isThemeId, type ThemeId } from "../theme/theme";
 
 export const DEFAULT_TOKEN_PRICING: TokenPricingSettings = {
@@ -209,7 +209,9 @@ export const appStore = {
       }
       return result;
     } catch (cause) {
-      update({ error: cause instanceof Error ? cause.message : String(cause) });
+      update({ error: cause instanceof ApiError && cause.code === "cursor_not_installed"
+        ? t("未检测到 Grok Build，请先安装 Grok Build 后再启动")
+        : cause instanceof Error ? cause.message : String(cause) });
       return null;
     }
     finally { update({ cursorBusy: false }); }

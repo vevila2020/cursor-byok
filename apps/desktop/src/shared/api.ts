@@ -467,6 +467,16 @@ const packagedDesktop = "__TAURI_INTERNALS__" in window
   || window.location.hostname === "tauri.localhost";
 const API_ROOT = "/__byok-api__/api";
 
+export class ApiError extends Error {
+  code: string | null;
+
+  constructor(message: string, code: string | null) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -480,13 +490,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const body = await response.text();
     let message = body;
+    let code: string | null = null;
     try {
-      const parsed = JSON.parse(body) as { message?: unknown };
+      const parsed = JSON.parse(body) as { message?: unknown; code?: unknown };
       if (typeof parsed.message === "string") message = parsed.message;
+      if (typeof parsed.code === "string") code = parsed.code;
     } catch {
       // Plain-text errors are already suitable for display.
     }
-    throw new Error(message || `${response.status} ${response.statusText}`);
+    throw new ApiError(message || `${response.status} ${response.statusText}`, code);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
@@ -539,7 +551,12 @@ export const api = {
   openCursorCaInstallTerminal: async (command: string) => {
     if (!packagedDesktop) throw new Error(t("请在桌面应用中打开终端安装 CA"));
     const { invoke } = await import("@tauri-apps/api/core");
-    await invoke("open_terminal_with_command", { command });
+    try {
+      await invoke("open_terminal_with_command", { command });
+    } catch (cause) {
+      if (cause === "elevation_cancelled") throw new Error(t("已取消管理员授权，未打开终端"));
+      throw cause;
+    }
   },
   copyCursorText: async (text: string) => {
     if (!packagedDesktop) throw new Error(t("请在桌面应用中复制到系统剪贴板"));

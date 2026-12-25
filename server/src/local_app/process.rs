@@ -77,17 +77,13 @@ async fn launch_platform_cursor() -> Result<()> {
     if launched.success() {
         Ok(())
     } else {
-        Err(Error::Config(
-            "failed to launch Cursor; make sure it is installed".into(),
-        ))
+        Err(Error::CursorNotInstalled)
     }
 }
 
 #[cfg(target_os = "windows")]
 async fn launch_platform_cursor() -> Result<()> {
-    let executable = windows_cursor_executable().ok_or_else(|| {
-        Error::Config("failed to launch Cursor; make sure it is installed".into())
-    })?;
+    let executable = windows_cursor_executable().ok_or(Error::CursorNotInstalled)?;
     let mut command = Command::new(executable);
     hide_console(&mut command);
     command.spawn()?;
@@ -219,9 +215,9 @@ fn command_executable(command: &str) -> Option<std::path::PathBuf> {
 async fn launch_platform_cursor() -> Result<()> {
     match Command::new("cursor").spawn() {
         Ok(_) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Err(Error::Config(
-            "failed to launch Cursor; make sure it is installed".into(),
-        )),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(Error::CursorNotInstalled)
+        }
         Err(error) => Err(error.into()),
     }
 }

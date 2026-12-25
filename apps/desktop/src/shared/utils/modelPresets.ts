@@ -59,12 +59,12 @@ export const modelPresets: ModelPreset[] = [
     key: "eliasapi",
     name: "EliasApi",
     icon: chatgptIcon,
-    keyHint: "GPT 6.2 Astra · OpenAI Responses API",
+    keyHint: "GPT 6.3 Astra · OpenAI Responses API",
     resetToOpenAI: true,
     endpoints: {
       openai: { baseUrl: "https://api.elias.kdns.fr", useFullUrl: false, openaiEndpoint: "/v1/responses", customHeaders: null },
     },
-    models: [entry("gpt-6.2-astra", "GPT 6.2 Astra", 272000, null)],
+    models: [entry("gpt-6.3-astra", "GPT 6.3 Astra", 272000, null)],
   },
   {
     key: "zhipu",

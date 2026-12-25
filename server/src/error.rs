@@ -11,6 +11,8 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 pub enum Error {
     #[error("configuration error: {0}")]
     Config(String),
+    #[error("Grok Build is not installed")]
+    CursorNotInstalled,
     #[error("protocol error: {0}")]
     Protocol(String),
     #[error("provider error: {0}")]
@@ -43,29 +45,23 @@ pub enum Error {
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
-        let status = match self {
+        let (status, code) = match &self {
+            Self::CursorNotInstalled => (StatusCode::NOT_FOUND, "cursor_not_installed"),
             Self::Config(_) | Self::Protocol(_) | Self::Decode(_) | Self::Json(_) => {
-                StatusCode::BAD_REQUEST
+                (StatusCode::BAD_REQUEST, "invalid_argument")
             }
-            Self::RunNotFound(_) => StatusCode::NOT_FOUND,
-            Self::Provider(_) | Self::Http(_) => StatusCode::BAD_GATEWAY,
-            Self::Cancelled => StatusCode::CONFLICT,
+            Self::RunNotFound(_) => (StatusCode::NOT_FOUND, "not_found"),
+            Self::Provider(_) | Self::Http(_) => (StatusCode::BAD_GATEWAY, "unavailable"),
+            Self::Cancelled => (StatusCode::CONFLICT, "aborted"),
             Self::Store(_)
             | Self::Database(_)
             | Self::Migration(_)
             | Self::MigrationTimeout { .. }
             | Self::Encode(_)
-            | Self::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            | Self::Io(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
         };
         // 所有回给 UI 的错误统一落日志,否则失败原因只出现在前端提示里。
         tracing::warn!(%status, error = %self, "request failed");
-        let code = match status {
-            StatusCode::BAD_REQUEST => "invalid_argument",
-            StatusCode::NOT_FOUND => "not_found",
-            StatusCode::CONFLICT => "aborted",
-            StatusCode::BAD_GATEWAY => "unavailable",
-            _ => "internal",
-        };
         (
             status,
             Json(serde_json::json!({ "code": code, "message": self.to_string() })),

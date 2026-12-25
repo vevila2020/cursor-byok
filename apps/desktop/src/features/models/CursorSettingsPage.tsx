@@ -21,6 +21,7 @@ import { addIcon } from "../../shared/ui/icons";
 import { useMessage } from "../../shared/ui/message";
 import { PageActions } from "../../shell/PageActions";
 import { appStore, useAppStore } from "../../shared/store/appStore";
+import { desktopPlatform } from "../../shared/native/platform";
 
 export function CursorSettingsPage() {
   const { models, cursorHarness, cursorBusy, plugins } = useAppStore();
@@ -304,10 +305,16 @@ export function CursorSettingsPage() {
     await appStore.refresh();
     if (appStore.getSnapshot().cursorHarness?.ca !== "ready") setWaitingForCaRefresh(false);
   };
-  const openCaTerminal = () => {
-    if (caCommand) void api.openCursorCaInstallTerminal(caCommand).catch((cause) => message(errorText(cause)));
+  const openCaTerminal = async () => {
+    const command = caCommand;
     setCaCommand(null);
-    setWaitingForCaRefresh(true);
+    if (!command) return;
+    try {
+      await api.openCursorCaInstallTerminal(command);
+      setWaitingForCaRefresh(true);
+    } catch (cause) {
+      message(errorText(cause));
+    }
   };
   const content = <CursorCaProvider><CursorCaGate busy={cursorBusy} waitingForRefresh={waitingForCaRefresh} onInitialize={() => void initializeCa()} onRefresh={() => void refreshCa()}>
     <div className={styles.page}>
@@ -391,8 +398,8 @@ export function CursorSettingsPage() {
         <CursorModelEditor draft={draft} modelOptions={modelOptions} discovering={discovering} onChange={setDraft} onDiscover={discover} />
       </>}
     </Modal>
-    <ConfirmDialog open={caCommand !== null} title={t("安装本地 CA")} cancelLabel={t("关闭")} confirmLabel={t("打开终端")} onCancel={() => setCaCommand(null)} onConfirm={openCaTerminal}>
-      <div className={styles.editor}><strong>{t("需要授权安装证书")}</strong><span>{t("安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行，并按提示输入密码。")}</span><pre className={styles.command}>{caCommand}</pre></div>
+    <ConfirmDialog open={caCommand !== null} title={t("安装本地 CA")} cancelLabel={t("关闭")} confirmLabel={desktopPlatform() === "windows" ? t("打开管理员终端") : t("打开终端")} onCancel={() => setCaCommand(null)} onConfirm={() => void openCaTerminal()}>
+      <div className={styles.editor}><strong>{t("将本地 CA 加入系统信任")}</strong><span>{desktopPlatform() === "windows" ? t("安装命令已自动复制。点击“打开管理员终端”后，系统会请求管理员授权，授权后命令将在管理员终端中自动执行。本应用本身不需要密码。") : t("安装命令已自动复制。点击“打开终端”，将命令粘贴到终端中执行。终端可能要求输入电脑登录密码以授予管理员权限，本应用本身不需要密码。")}</span><pre className={styles.command}>{caCommand}</pre></div>
     </ConfirmDialog>
     <Modal open={settingsGroup !== null} title={t("分组设置")} busy={groupSettingsBusy || cursorBusy} onClose={() => setSettingsGroup(null)} onSubmit={() => void saveGroupSettings()} submitLabel={t("保存")}>
       {settingsGroup && <div className={styles.editor}>
